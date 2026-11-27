@@ -1,0 +1,71 @@
+.docname {Report assignment 1}
+.docdescription {Semplice report per il corso di PCD a Cesena (UniBo)}
+.doctype {paged}
+.doclang {Italian}
+.theme {paperwhite} layout:{latex}
+.include {@atoms/simple-paper:1.0.0}
+.include{lib/extensions.qd}
+
+.docauthors
+	- Federico Diotallevi
+
+.pagemargin {topinside}
+	PCD - Assignment 1
+
+.pagemargin {topoutside}
+	.lastheading {1}
+
+.pagemargin {bottominside}
+	.docname
+
+.pagemargin {bottomoutside}
+	.currentpage
+
+.align {center}
+	#! .docname {#title}
+
+	.docdescription::text size:{medium}
+
+	.authorblock fontsize:{medium}
+
+
+.align {center}
+	
+	.pagebreak
+	
+	###! Abstract
+
+	.loremipsum
+
+.pagebreak
+
+.tableofcontents title:{Contents}
+
+.pagebreak
+
+# Introduzione
+
+.loremipsum
+
+# Analisi
+
+.loremipsum
+
+## Architettura
+
+.mermaid
+	.read {./diagrams/example.md}
+
+## Sviluppo
+
+.codebox
+	.code lang:{java} caption:{Un semplice snippet di codice...}
+		public class Main {
+		    public static void main(String[] args) {
+		        System.out.println("Hello, Concurrent World!");
+		    }
+		}
+
+## Note di sviluppo
+
+.loremipsum

@@ -1,0 +1,5 @@
+.function {codebox}
+	body:
+	.align {center}
+		.container background:{#f4f6f8} padding:{12px} radius:{8px}
+			.body
