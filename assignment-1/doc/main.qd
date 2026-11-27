@@ -43,13 +43,9 @@
 
 .pagebreak
 
-# Introduzione
+# Analisi dei requisiti
 
-.loremipsum
-
-# Analisi
-
-.loremipsum
+.include {./chapters/requisiti.qd} 
 
 ## Architettura
 

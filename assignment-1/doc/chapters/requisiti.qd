@@ -1,0 +1,29 @@
+In questa sezione vengono analizzati i requisiti del progetto, a partire dalle specifiche fornite dal professore.
+L'obiettivo dell'analisi è in primo luogo di identificare i requisiti funzionali e non funzionali del sistema, e successivamente di limitare il campo di sviluppo all'implementazione delle sole funzionalità richieste.
+
+## Requisiti Funzionali (RF)
+
+- **RF-01 (Campo bidimensionale):** Il gioco `Poool` deve svolgersi su una tavola (board) bidimensionale.
+- **RF-02 (Buche):** Nella parte superiore del campo, negli angoli, devono essere presenti due cerchi che rappresentano le buche (holes).
+- **RF-03 (Biglie piccole):** Sul campo devono essere presenti diverse biglie piccole, fino a un numero elevato (migliaia).
+- **RF-04 (Biglie dei giocatori):** Sul campo devono essere presenti due biglie più grandi rispetto alle altre: una controllata dal giocatore umano e una controllata dal bot (computer).
+- **RF-05 (Movimento e rimbalzi):** Tutte le biglie possono muoversi e rimbalzare contro i bordi del campo di gioco e tra di loro.
+- **RF-06 (Collisioni elastiche):** Le collisioni tra le biglie (e con i bordi) devono seguire le leggi degli urti elastici.
+- **RF-07 (Attrito):** Deve essere applicata una forza di attrito tale che ogni biglia in movimento rallenti progressivamente fino a fermarsi dopo un certo tempo.
+- **RF-08 (Obiettivo del gioco):** I giocatori (umano e bot) devono mandare in buca le biglie piccole colpendole con la propria biglia tramite una sequenza di tiri.
+- **RF-09 (Controllo giocatore umano):** Il giocatore umano deve poter colpire la propria biglia premendo i tasti direzionali `UP`, `DOWN`, `LEFT`, `RIGHT`, applicando un impulso istantaneo che aggiorna il vettore velocità (es. la pressione di `UP` somma il vettore `(0, 1)` alla velocità corrente).
+- **RF-10 (Controllo bot):** Il bot deve poter controllare e lanciare la propria biglia in modo autonomo (non è richiesta una strategia intelligente: va bene qualsiasi comportamento).
+- **RF-11 (Incremento punteggio):** Quando la biglia di un giocatore manda in buca una biglia piccola, il punteggio di quel giocatore deve essere incrementato di 1.
+- **RF-12 (Collisioni indirette tra biglie piccole):** Se una biglia piccola ne colpisce un'altra mandandola in buca, i punteggi dei giocatori non devono subire variazioni.
+- **RF-13 (Visualizzazione punteggio):** L'interfaccia grafica deve mostrare il punteggio di entrambi i giocatori (es. in blu, a sinistra per il giocatore umano e a destra per il bot).
+- **RF-14 (Fine partita per esaurimento biglie):** La partita termina quando non rimangono più biglie piccole sul campo di gioco - in tal caso vince il giocatore con il punteggio più alto.
+- **RF-15 (Fine partita per buca di un giocatore):** La partita termina immediatamente anche quando la biglia di uno dei due giocatori (umano o bot) finisce in buca - in tal caso vince il giocatore ancora sul campo, indipendentemente dal punteggio.
+
+## Requisiti Non Funzionali (RNF)
+
+- **RNF-01 (Due versioni):** Il gioco deve essere progettato e implementato in due varianti distinte:
+  1. Versione basata su **programmazione multithreaded** classica in Java, utilizzando esclusivamente *default/platform threads*.
+  2. Variante basata su approccio **Task-based** mediante il **Java Executor Framework**, dove utile.
+- **RNF-02 (Costrutti di sincronizzazione):** Per l'interazione e il coordinamento tra componenti attivi/thread devono essere preferiti costrutti di alto livello come i **monitor** rispetto a meccanismi di basso livello, quando possibile, fornendo una propria implementazione.
+- **RNF-03 (Gestione di migliaia di biglie):** Il sistema deve sostenere simulazioni con un numero elevato di biglie piccole (nell'ordine delle migliaia).
+- **RNF-04 (Efficienza e parallelismo):** La soluzione concorrente deve dimostrare un miglioramento prestazionale rispetto a una versione sequenziale e un efficace sfruttamento dei core CPU disponibili.
