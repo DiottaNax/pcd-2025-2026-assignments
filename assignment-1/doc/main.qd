@@ -38,10 +38,9 @@
 
 .include {./chapters/requisiti.qd} 
 
-## Architettura
+## Architettura e Design
 
-.mermaid
-	.read {./diagrams/example.md}
+.include {./chapters/design.qd}  
 
 ## Sviluppo
 

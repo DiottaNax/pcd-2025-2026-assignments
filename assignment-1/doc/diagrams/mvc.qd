@@ -1,4 +1,4 @@
-.mermaid
+.mermaid caption:{Diagramma dell'architettura MVC}
     sequenceDiagram
     box View
         participant View as GameView

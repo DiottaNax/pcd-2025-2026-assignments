@@ -1,0 +1,25 @@
+In questa sezione viene presentata l'analisi e la progettazione dell'architettura del sistema.
+L'analisi include la definizione dei componenti principali del sistema e le reciproche interazioni, definendo al contempo pattern architetturali e di design che ne descrivano il comportamento e le responsabilità.
+
+## Architettura del sistema
+
+L'architettura del sistema è basata, come esplicitamente richiesto dal professore, sul pattern architetturale **Model-View-Controller (MVC)**.
+
+.include {../diagrams/mvc.qd}
+
+Nella figura è possibile osservare la struttura generale del sistema, attraverso uno schema che ne descrive i concetti ad alto livello.
+I ruoli sono chiaramente distinti in tre componenti principali:
+
+- **Model:** rappresenta il dominio del sistema, ovvero le strutture che ne descrivono lo stato e le regole di evoluzione.
+- **View:** rappresenta la parte di interfaccia grafica del sistema, che si occupa di visualizzare lo stato del gioco e di ricevere input dall'utente.
+Ne fanno parte la la finestra di gioco ed il wrapper per la gestione degli input da tastiera.
+- **Controller:** rappresenta la parte di coordinamento del sistema, che si occupa di gestire l'interazione tra Model e View.
+Tale ruolo è svolto dal GameEngine.
+
+.box type:{note}
+    Nella figura vi sono componenti aggiuntive per mostrare accuratamente il flusso di dati e comandi tra le aree di responsabilità. 
+
+### Model
+
+.include {../diagrams/model.qd}
+
