@@ -1,0 +1,76 @@
+.mermaid
+    classDiagram
+        direction TB
+
+        class BoardConfig {
+            <<interface>>
+            +double width
+            +double height
+            +double friction
+            +List~Hole~ holes
+        }
+
+        class Hole {
+            <<interface>>
+            +Point2D center
+            +double radius
+        }
+
+        class BoardState {
+            <<interface>>
+            +List~Ball~ balls
+            +List~Hole~ holes
+            +List~GameEvent~ events
+            +int humanScore
+            +int botScore
+            +GameStatus status
+        }
+
+        class Ball {
+            <<interface>>
+            +int id
+            +Point2D position
+            +Vector2D velocity
+            +double radius
+            +BallType type
+            +BallType lastHitBy
+        }
+
+        class BallType {
+            <<enum>>
+            HUMAN
+            BOT
+            SMALL
+        }
+
+        class GameStatus {
+            <<enum>>
+            RUNNING
+            HUMAN_WON
+            BOT_WON
+            DRAW
+        }
+
+        class GameEvent {
+            <<interface>>
+        }
+
+        class CollisionDetected {
+            <<interface>>
+            +int idxA
+            +int idxB
+        }
+
+        class BallPocketed {
+            <<interface>>
+            +Ball ball
+        }
+
+        BoardConfig *-- Hole
+        BoardState o--> Ball
+        BoardState o--> GameEvent
+        BoardState --> GameStatus
+        BoardState o--> Hole
+        Ball *--> BallType
+        GameEvent <|.. CollisionDetected
+        GameEvent <|.. BallPocketed

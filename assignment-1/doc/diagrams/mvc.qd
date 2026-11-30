@@ -1,0 +1,30 @@
+.mermaid
+    sequenceDiagram
+    box View
+        participant View as GameView
+        participant Key as KeyboardInput
+    end
+
+    box Controller
+        participant Engine as GameEngine
+        participant Queue as CommandQueue
+        participant GameLoop as GameLoop
+    end
+
+    box Model
+        participant Systems as GameSystems
+    end
+
+    par Human Input (EDT)
+        Key->>Engine: submit(InputCommand)
+        Engine->>Queue: push(cmd)
+    and Simulation (Loop Thread)
+        loop While status == RUNNING
+            GameLoop->>Systems: update(state, dt)
+            Systems->>Queue: drainAll()
+            Queue-->>Systems: pending commands
+            Systems-->>GameLoop: nextState (BoardState)
+            GameLoop-)View: render(nextState)
+        end
+    end
+

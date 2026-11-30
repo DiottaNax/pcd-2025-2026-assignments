@@ -1,0 +1,54 @@
+.mermaid
+    classDiagram
+        direction TB
+
+        class KeyboardInput {
+            <<interface>>
+        }
+
+        class BotAgent {
+            <<interface>>
+            +run() void
+        }
+
+        class CommandListener {
+            <<interface>>
+            +notifyCommand(command: InputCommand) void
+        }
+
+        class GameEngine {
+            <<interface>>
+            +start() void
+            +stop() void
+        }
+
+        class InputCommand {
+            <<interface>>
+            +BallType player
+            +Vector2D impulse
+        }
+
+        class CommandQueue {
+            <<interface>>
+            +enqueue(command: InputCommand) void
+            +drainAll() List~InputCommand~
+        }
+
+        class GameLoop {
+            <<interface>>
+            +run() void
+        }
+
+        class InputSystem {
+            <<interface>>
+            +update(state: BoardState, dt: double) BoardState
+        }
+
+        GameEngine --|> CommandListener : implements
+        KeyboardInput o--> CommandListener : submit cmd
+        BotAgent o--> CommandListener : submit cmd
+        GameEngine o--> CommandQueue : enqueue cmd
+        GameEngine o--> GameLoop : runs
+        CommandQueue o--> InputCommand : buffers
+        GameLoop o--> InputSystem : executes
+        InputSystem o--> CommandQueue : drains

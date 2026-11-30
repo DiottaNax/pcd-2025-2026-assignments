@@ -28,15 +28,6 @@
 
 	.authorblock fontsize:{medium}
 
-
-.align {center}
-	
-	.pagebreak
-	
-	###! Abstract
-
-	.loremipsum
-
 .pagebreak
 
 .tableofcontents title:{Contents}

@@ -1,0 +1,55 @@
+.mermaid
+    classDiagram
+        direction TB
+
+        class GameEngine {
+            +start() void
+            +stop() void
+        }
+
+        class GameLoop {
+            -List~GameSystem~ pipeline
+            +run() void
+        }
+
+        class GameSystem {
+            <<interface>>
+            +update(state: BoardState, dt: double) BoardState
+        }
+
+        class InputSystem
+        class MovementSystem
+        class CollisionDetectionSystem
+        class CollisionResolutionSystem
+        class HoleSystem
+        class RulesSystem
+
+        class GameView {
+            +render(state: BoardState) void
+        }
+
+        class BoardState {
+            <<interface>>
+            +List~Ball~ balls
+            +List~Hole~ holes
+            +List~GameEvent~ events
+            +int humanScore
+            +int botScore
+            +GameStatus status
+        }
+
+        GameEngine o--> GameLoop : controls lifecycle
+        GameLoop o--> GameSystem : executes pipeline
+        GameLoop o--> GameView : rendering
+
+        GameSystem -- BoardState : inputs/outputs
+        GameSystem <|.. InputSystem
+        GameSystem <|.. MovementSystem
+        GameSystem <|.. CollisionDetectionSystem
+        GameSystem <|.. CollisionResolutionSystem
+        GameSystem <|.. HoleSystem
+        GameSystem <|.. RulesSystem
+
+        MovementSystem o--> BoardConfig : bounds & friction
+        HoleSystem o--> BoardConfig : holes
+        GameView o--> BoardConfig : layout
