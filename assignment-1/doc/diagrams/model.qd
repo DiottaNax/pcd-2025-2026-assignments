@@ -1,4 +1,4 @@
-.mermaid
+.mermaid caption:{Diagramma del modello di dominio}
     classDiagram
         direction TB
 

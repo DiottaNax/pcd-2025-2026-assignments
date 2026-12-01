@@ -1,4 +1,4 @@
-.mermaid
+.mermaid caption:{Diagramma del core di gioco}
     classDiagram
         direction TB
 

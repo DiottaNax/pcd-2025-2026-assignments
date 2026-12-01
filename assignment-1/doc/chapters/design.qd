@@ -21,5 +21,27 @@ Tale ruolo è svolto dal GameEngine.
 
 ### Model
 
+L'architettura del model ha un design molto semplice, in quanto il progetto non ha alcuna necessità di essere esteso in futuro.
+Pertanto i concetti che ne fanno parte sono pochi e molto semplici:
+
+- **BoardState:** rappresenta lo stato del "tavolo" di gioco in un istante .math content:{t}, ne fanno parte palline, eventi, buche e punteggi.
+- **Ball:** rappresenta una pallina, con posizione, velocità, raggio e tipo (umano, bot o piccola).
+- **Hole:** rappresenta una buca, con posizione e raggio.
+- **GameEvent:** rappresenta un evento di gioco, ad esempio una collisione o l'entrata in buca di una pallina.
+- **BoardConfig:** rappresenta la configurazione del tavolo di gioco.
+
+
 .include {../diagrams/model.qd}
 
+### Core
+
+Il nucleo del sistema racchiude il _contorller_ (cioè il GameEngine) e la logica di simulazione del gioco.
+Tale logica è implementata attraverso una pipeline di sistemi di gioco, ciascuno dei quali si occupa di un aspetto specifico della simulazione.
+.include {../diagrams/core.qd}
+Ogni sistema è pensato per racchiudere una funzione pura, come linea generale nessuno di essi dovrebbe contenere stato interno ad eccezione della configurazione del tavolo di gioco.
+Questa architettura è ideale per supportare tutte le versioni richieste, infatti:
+
+- Una funzione pura è ideale per essere eseguita in parallelo, specialmente se accoppiata ad un modello di dati immutabile.
+- Un sistema può essere decaorato per supportare l'uso di un thread pool senza impattare l'implementazione della funzione.
+- Ogni aspetto del gioco ha una piccola e semplice resposnabilità, facilmente testabile e analizzabile (anche in ottica di model-checking).
+- Una tale granularità della logica permette di identificare e separare funzioni parallelizzabili da funzioni necessariamente sequenziali.
