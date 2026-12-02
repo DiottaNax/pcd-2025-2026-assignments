@@ -1,6 +1,7 @@
 package com.unibo.diottanax.model;
 
 import com.unibo.diottanax.geometry.Rectangle;
+import com.unibo.diottanax.model.entities.Ball;
 
 import java.util.List;
 

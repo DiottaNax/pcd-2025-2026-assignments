@@ -1,4 +1,4 @@
-package com.unibo.diottanax.model;
+package com.unibo.diottanax.model.entities;
 
 /**
  * Represents a ball's type in the game.

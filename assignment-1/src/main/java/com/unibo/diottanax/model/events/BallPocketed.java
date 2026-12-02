@@ -1,6 +1,6 @@
 package com.unibo.diottanax.model.events;
 
-import com.unibo.diottanax.model.Ball;
+import com.unibo.diottanax.model.entities.Ball;
 
 /**
  * Represents a ball pocketed event in the game.
