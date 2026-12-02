@@ -6,6 +6,13 @@ package com.unibo.diottanax.geometry;
 public record Vector2D(double x, double y) {
 
     /**
+     * Returns the zero vector.
+     */
+    public static Vector2D zero() {
+        return new Vector2D(0.0, 0.0);
+    }
+
+    /**
      * Returns a new vector that is the sum of this vector and the given vector.
      */
     public Vector2D sum(Vector2D v) {
@@ -13,17 +20,34 @@ public record Vector2D(double x, double y) {
     }
 
     /**
-     * Returns the magnitude of this vector.
+     * Returns the squared magnitude of this vector (avoids computing a square root).
      */
-    public double magnitude() {
-        return Math.sqrt(x * x + y * y);
+    public double magnitudeSquared() {
+        return x * x + y * y;
     }
 
     /**
-     * Returns a normalized version of this vector.
+     * Returns the magnitude of this vector.
+     */
+    public double magnitude() {
+        return Math.sqrt(magnitudeSquared());
+    }
+
+    /**
+     * Returns the dot product of this vector and the given vector.
+     */
+    public double dot(final Vector2D v) {
+        return x * v.x + y * v.y;
+    }
+
+    /**
+     * Returns a normalized version of this vector, or the zero vector if its magnitude is zero.
      */
     public Vector2D getNormalized() {
         final double module = this.magnitude();
+        if (Precision.equals(module, 0.0)) {
+            return new Vector2D(0.0, 0.0);
+        }
         return new Vector2D(x / module, y / module);
     }
 
