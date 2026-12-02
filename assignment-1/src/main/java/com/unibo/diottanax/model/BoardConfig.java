@@ -1,22 +1,23 @@
 package com.unibo.diottanax.model;
 
 import com.unibo.diottanax.geometry.Rectangle;
-import com.unibo.diottanax.model.entities.Ball;
+import com.unibo.diottanax.model.entities.Hole;
 
 import java.util.List;
 
 /**
- * Represents the configuration of the game board, including its shape and the balls present on it.
+ * Represents the configuration of the game board.
  *
- * @param boardShape the shape of the game board
- * @param playerBall the ball controlled by the player
- * @param botBall    the ball controlled by the bot
- * @param smallBalls a list of smaller balls present on the board
+ * @param boardShape the rectangular bounds of the game board
+ * @param holes      the holes positioned on the board
+ * @param friction   the friction coefficient slowing moving balls down (must be non-negative)
  */
 public record BoardConfig(
         Rectangle boardShape,
-        Ball playerBall,
-        Ball botBall,
-        List<Ball> smallBalls
+        List<Hole> holes,
+        double friction
 ) {
+    public BoardConfig {
+        holes = List.copyOf(holes);
+    }
 }
