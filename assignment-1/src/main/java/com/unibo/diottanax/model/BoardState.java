@@ -23,4 +23,31 @@ public record BoardState(
         int botScore,
         GameStatus status
 ) {
+    public BoardState {
+        balls = List.copyOf(balls);
+        events = List.copyOf(events);
+    }
+
+    /**
+     * Creates an initial running board state with zeroed scores and no pending events.
+     */
+    public static BoardState initial(final BoardConfig config, final List<Ball> initialBalls) {
+        return new BoardState(config, initialBalls, List.of(), 0, 0, GameStatus.RUNNING);
+    }
+
+    public BoardState withBalls(final List<Ball> newBalls) {
+        return new BoardState(config, newBalls, events, playerScore, botScore, status);
+    }
+
+    public BoardState withEvents(final List<GameEvent> newEvents) {
+        return new BoardState(config, balls, newEvents, playerScore, botScore, status);
+    }
+
+    public BoardState withBallsAndEvents(final List<Ball> newBalls, final List<GameEvent> newEvents) {
+        return new BoardState(config, newBalls, newEvents, playerScore, botScore, status);
+    }
+
+    public BoardState withScoresAndStatus(final int newPlayerScore, final int newBotScore, final GameStatus newStatus) {
+        return new BoardState(config, balls, events, newPlayerScore, newBotScore, newStatus);
+    }
 }
