@@ -12,7 +12,7 @@ I ruoli sono chiaramente distinti in tre componenti principali:
 
 - **Model:** rappresenta il dominio del sistema, ovvero le strutture che ne descrivono lo stato e le regole di evoluzione.
 - **View:** rappresenta la parte di interfaccia grafica del sistema, che si occupa di visualizzare lo stato del gioco e di ricevere input dall'utente.
-Ne fanno parte la la finestra di gioco ed il wrapper per la gestione degli input da tastiera.
+Ne fanno parte la finestra di gioco ed il wrapper per la gestione degli input da tastiera.
 - **Controller:** rappresenta la parte di coordinamento del sistema, che si occupa di gestire l'interazione tra _Model_ e _View_.
 Tale ruolo è svolto dal `GameEngine`.
 
@@ -24,7 +24,7 @@ Tale ruolo è svolto dal `GameEngine`.
 L'architettura del model ha un design molto semplice, in quanto il progetto non ha alcuna necessità di essere esteso in futuro.
 Pertanto i concetti che ne fanno parte sono pochi e molto semplici:
 
-- **BoardState:** rappresenta lo stato del "tavolo" di gioco in un istante .math content:{t}, ne fanno parte palline, eventi, buche e punteggi.
+- **BoardState:** rappresenta lo stato del "tavolo" di gioco in un istante .math content:{t}, ne fanno parte palline, eventi e punteggi.
 - **Ball:** rappresenta una pallina, con posizione, velocità, raggio e tipo (umano, bot o piccola).
 - **Hole:** rappresenta una buca, con posizione e raggio.
 - **GameEvent:** rappresenta un evento di gioco, ad esempio una collisione o l'entrata in buca di una pallina.
@@ -42,8 +42,8 @@ Ogni sistema è pensato per racchiudere una funzione pura, come linea generale n
 Questa architettura è ideale per supportare tutte le versioni richieste, infatti:
 
 - Una funzione pura è ideale per essere eseguita in parallelo, specialmente se accoppiata ad un modello di dati immutabile.
-- Un sistema può essere decaorato per supportare l'uso di un thread pool senza impattare l'implementazione della funzione.
-- Ogni aspetto del gioco ha una piccola e semplice resposnabilità, facilmente testabile e analizzabile (anche in ottica di model-checking).
+- Un sistema può essere decorato per supportare l'uso di un thread pool senza impattare l'implementazione della funzione.
+- Ogni aspetto del gioco ha una piccola e semplice responsabilità, facilmente testabile e analizzabile (anche in ottica di model-checking).
 - Una tale granularità della logica permette di identificare e separare funzioni parallelizzabili da funzioni necessariamente sequenziali.
 
 Il `GameEngine` si occupa di eseguire il `GameLoop` e fungere da coordinatore tra il core e la parte di interfaccia grafica.

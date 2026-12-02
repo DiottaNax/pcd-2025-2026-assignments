@@ -1,4 +1,4 @@
-.mermaid
+.mermaid caption:{Diagramma della gestione degli input}
     classDiagram
         direction TB
 

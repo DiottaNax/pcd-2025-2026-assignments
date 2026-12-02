@@ -19,7 +19,6 @@
         class BoardState {
             <<interface>>
             +List~Ball~ balls
-            +List~Hole~ holes
             +List~GameEvent~ events
             +int humanScore
             +int botScore
@@ -70,7 +69,6 @@
         BoardState o--> Ball
         BoardState o--> GameEvent
         BoardState --> GameStatus
-        BoardState o--> Hole
         Ball *--> BallType
         GameEvent <|.. CollisionDetected
         GameEvent <|.. BallPocketed

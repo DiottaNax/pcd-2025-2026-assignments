@@ -31,7 +31,6 @@
         class BoardState {
             <<interface>>
             +List~Ball~ balls
-            +List~Hole~ holes
             +List~GameEvent~ events
             +int humanScore
             +int botScore

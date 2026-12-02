@@ -5,8 +5,11 @@
         participant Key as KeyboardInput
     end
 
+    participant Bot as BotAgent
+
     box Controller
         participant Engine as GameEngine
+        participant Listener as CommandListener
         participant Queue as CommandQueue
         participant GameLoop as GameLoop
     end
@@ -15,9 +18,14 @@
         participant Systems as GameSystems
     end
 
+    Engine-)GameLoop: run()
+
     par Human Input (EDT)
-        Key->>Engine: submit(InputCommand)
-        Engine->>Queue: push(cmd)
+        Key->>Listener: notifyCommand(cmd)
+        Listener->>Queue: enqueue(cmd)
+    and Bot Input (Bot Thread)
+        Bot->>Listener: notifyCommand(cmd)
+        Listener->>Queue: enqueue(cmd)
     and Simulation (Loop Thread)
         loop While status == RUNNING
             GameLoop->>Systems: update(state, dt)
@@ -27,4 +35,3 @@
             GameLoop-)View: render(nextState)
         end
     end
-

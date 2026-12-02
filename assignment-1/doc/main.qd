@@ -38,11 +38,11 @@
 
 .include {./chapters/requisiti.qd} 
 
-## Architettura e Design
+# Architettura e Design
 
 .include {./chapters/design.qd}  
 
-## Sviluppo
+# Sviluppo
 
 .codebox
 	.code lang:{java} caption:{Un semplice snippet di codice...}
@@ -52,6 +52,6 @@
 		    }
 		}
 
-## Note di sviluppo
+# Note di sviluppo
 
 .loremipsum
