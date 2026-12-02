@@ -13,8 +13,8 @@ I ruoli sono chiaramente distinti in tre componenti principali:
 - **Model:** rappresenta il dominio del sistema, ovvero le strutture che ne descrivono lo stato e le regole di evoluzione.
 - **View:** rappresenta la parte di interfaccia grafica del sistema, che si occupa di visualizzare lo stato del gioco e di ricevere input dall'utente.
 Ne fanno parte la la finestra di gioco ed il wrapper per la gestione degli input da tastiera.
-- **Controller:** rappresenta la parte di coordinamento del sistema, che si occupa di gestire l'interazione tra Model e View.
-Tale ruolo è svolto dal GameEngine.
+- **Controller:** rappresenta la parte di coordinamento del sistema, che si occupa di gestire l'interazione tra _Model_ e _View_.
+Tale ruolo è svolto dal `GameEngine`.
 
 .box type:{note}
     Nella figura vi sono componenti aggiuntive per mostrare accuratamente il flusso di dati e comandi tra le aree di responsabilità. 
@@ -35,7 +35,7 @@ Pertanto i concetti che ne fanno parte sono pochi e molto semplici:
 
 ### Core
 
-Il nucleo del sistema racchiude il _contorller_ (cioè il GameEngine) e la logica di simulazione del gioco.
+Il nucleo del sistema racchiude il _controller_ (cioè il `GameEngine`) e la logica di simulazione del gioco.
 Tale logica è implementata attraverso una pipeline di sistemi di gioco, ciascuno dei quali si occupa di un aspetto specifico della simulazione.
 .include {../diagrams/core.qd}
 Ogni sistema è pensato per racchiudere una funzione pura, come linea generale nessuno di essi dovrebbe contenere stato interno ad eccezione della configurazione del tavolo di gioco.
@@ -45,3 +45,14 @@ Questa architettura è ideale per supportare tutte le versioni richieste, infatt
 - Un sistema può essere decaorato per supportare l'uso di un thread pool senza impattare l'implementazione della funzione.
 - Ogni aspetto del gioco ha una piccola e semplice resposnabilità, facilmente testabile e analizzabile (anche in ottica di model-checking).
 - Una tale granularità della logica permette di identificare e separare funzioni parallelizzabili da funzioni necessariamente sequenziali.
+
+Il `GameEngine` si occupa di eseguire il `GameLoop` e fungere da coordinatore tra il core e la parte di interfaccia grafica.
+Ciascun `GameSystem` riceve in input lo stato del tavolo di gioco e restituisce un nuovo stato aggiornato, che viene poi passato al sistema successivo.
+
+### Gestione degli input
+
+La gestione degli input richiede un design leggermente più complesso, in quanto il sistema deve essere in grado di gestire input provenienti da thread differenti.
+Per garantire una gestione unificata dei flussi di input, anche gli input del bot vengono inviati da un thread separato, che simula l'input umano.
+Pertanto il `CommandListener` funge da _observer_ per gli input provenienti dai thread di input, salvandoli in una coda di comandi che viene poi processata dal `GameLoop` durante la simulazione.
+
+.include {../diagrams/input.qd} 

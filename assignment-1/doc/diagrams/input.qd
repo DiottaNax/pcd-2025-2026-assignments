@@ -24,8 +24,13 @@
 
         class InputCommand {
             <<interface>>
-            +BallType player
-            +Vector2D impulse
+            execute(ball: Ball) Ball
+        }
+
+        class KickCommand {
+            <<interface>>
+            +BallType target
+            -Vector2D impulse
         }
 
         class CommandQueue {
@@ -44,11 +49,13 @@
             +update(state: BoardState, dt: double) BoardState
         }
 
-        GameEngine --|> CommandListener : implements
-        KeyboardInput o--> CommandListener : submit cmd
+        InputCommand <|.. KickCommand
         BotAgent o--> CommandListener : submit cmd
-        GameEngine o--> CommandQueue : enqueue cmd
-        GameEngine o--> GameLoop : runs
-        CommandQueue o--> InputCommand : buffers
         GameLoop o--> InputSystem : executes
+        CommandListener o--> CommandQueue : enqueue cmd
+        KeyboardInput o--> CommandListener : submit cmd
+        GameEngine o--> CommandListener : registers
+        GameEngine o--> GameLoop : runs
+        GameEngine o--> CommandQueue : owns
+        CommandQueue o--> InputCommand : buffers
         InputSystem o--> CommandQueue : drains

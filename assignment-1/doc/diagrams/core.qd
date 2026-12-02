@@ -38,7 +38,7 @@
             +GameStatus status
         }
 
-        GameEngine o--> GameLoop : controls lifecycle
+        GameEngine o--> GameLoop : executes
         GameLoop o--> GameSystem : executes pipeline
         GameLoop o--> GameView : rendering
 
