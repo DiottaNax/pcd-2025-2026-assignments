@@ -35,14 +35,17 @@ public record Ball(int id, Point2D position, Vector2D velocity, double radius, B
      * Checks whether this ball overlaps with another ball.
      */
     public boolean collidesWith(final Ball other) {
-        return this.toCircle().intersects(other.toCircle());
+        final double dx = position.x() - other.position.x();
+        final double dy = position.y() - other.position.y();
+        final double radiusSum = radius + other.radius;
+        return dx * dx + dy * dy <= radiusSum * radiusSum;
     }
 
     /**
      * Returns whether this ball is currently moving.
      */
     public boolean isMoving() {
-        return !Precision.equals(velocity.magnitude(), 0.0);
+        return velocity.magnitudeSquared() >= Precision.EPSILON;
     }
 
     /**
