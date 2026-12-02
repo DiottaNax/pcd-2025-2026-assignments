@@ -1,4 +1,7 @@
 package com.unibo.diottanax.model.events;
 
-public interface GameEvent {
+/**
+ * Represents a game event in the game.
+ */
+public sealed interface GameEvent permits CollisionDetected, BallPocketed {
 }
