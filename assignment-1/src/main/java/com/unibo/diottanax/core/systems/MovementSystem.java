@@ -15,14 +15,18 @@ public class MovementSystem implements GameSystem {
 
     @Override
     public BoardState update(BoardState state, double deltaTime) {
-        final var balls = state.balls().stream().map(ball -> {
-            if (!ball.isMoving()) {
-                return ball;
-            }
-            final var newVelocity = ball.velocity().mul(1 - friction * deltaTime);
-            final var newPosition = ball.position().sum(newVelocity.mul(deltaTime));
-            return ball.withPosition(newPosition).withVelocity(newVelocity);
-        }).toList();
+        final var balls = state.balls()
+                .stream()
+                .map(ball -> {
+                    if (!ball.isMoving()) {
+                        return ball;
+                    }
+                    final var newVelocity = ball.velocity().mul(1 - friction * deltaTime);
+                    final var newPosition = ball.position().sum(newVelocity.mul(deltaTime));
+                    return ball
+                            .withPosition(newPosition)
+                            .withVelocity(newVelocity);
+                }).toList();
         return state.withBalls(balls);
     }
 }
