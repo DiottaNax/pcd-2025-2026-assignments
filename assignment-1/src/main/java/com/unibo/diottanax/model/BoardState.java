@@ -4,6 +4,7 @@ import com.unibo.diottanax.model.entities.Ball;
 import com.unibo.diottanax.model.events.GameEvent;
 
 import java.util.List;
+import java.util.Set;
 
 /**
  * Represents the state of the game board at a given moment.
@@ -18,32 +19,32 @@ import java.util.List;
 public record BoardState(
         BoardConfig config,
         List<Ball> balls,
-        List<GameEvent> events,
+        Set<GameEvent> events,
         int playerScore,
         int botScore,
         GameStatus status
 ) {
     public BoardState {
         balls = List.copyOf(balls);
-        events = List.copyOf(events);
+        events = Set.copyOf(events);
     }
 
     /**
      * Creates an initial running board state with zeroed scores and no pending events.
      */
     public static BoardState initial(final BoardConfig config, final List<Ball> initialBalls) {
-        return new BoardState(config, initialBalls, List.of(), 0, 0, GameStatus.RUNNING);
+        return new BoardState(config, initialBalls, Set.of(), 0, 0, GameStatus.RUNNING);
     }
 
     public BoardState withBalls(final List<Ball> newBalls) {
         return new BoardState(config, newBalls, events, playerScore, botScore, status);
     }
 
-    public BoardState withEvents(final List<GameEvent> newEvents) {
+    public BoardState withEvents(final Set<GameEvent> newEvents) {
         return new BoardState(config, balls, newEvents, playerScore, botScore, status);
     }
 
-    public BoardState withBallsAndEvents(final List<Ball> newBalls, final List<GameEvent> newEvents) {
+    public BoardState withBallsAndEvents(final List<Ball> newBalls, final Set<GameEvent> newEvents) {
         return new BoardState(config, newBalls, newEvents, playerScore, botScore, status);
     }
 
