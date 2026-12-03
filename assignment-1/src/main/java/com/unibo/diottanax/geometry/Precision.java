@@ -27,4 +27,14 @@ public final class Precision {
     public static boolean equals(double a, double b) {
         return Math.abs(a - b) < EPSILON;
     }
+
+    /**
+     * Checks if a double value is considered significant (not close to zero) within the tolerance defined by EPSILON.
+     *
+     * @param value the double value to check
+     * @return true if the value is considered significant, false otherwise
+     */
+    public static boolean isSignificant(double value) {
+        return Math.abs(value) >= EPSILON;
+    }
 }

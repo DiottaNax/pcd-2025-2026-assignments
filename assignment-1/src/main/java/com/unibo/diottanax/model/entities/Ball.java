@@ -2,10 +2,11 @@ package com.unibo.diottanax.model.entities;
 
 import com.unibo.diottanax.geometry.Circle;
 import com.unibo.diottanax.geometry.Point2D;
-import com.unibo.diottanax.geometry.Precision;
 import com.unibo.diottanax.geometry.Vector2D;
 
 import java.util.Optional;
+
+import static com.unibo.diottanax.geometry.Precision.isSignificant;
 
 /**
  * Immutable representation of a ball on the board.
@@ -45,7 +46,7 @@ public record Ball(int id, Point2D position, Vector2D velocity, double radius, B
      * Returns whether this ball is currently moving.
      */
     public boolean isMoving() {
-        return velocity.magnitudeSquared() >= Precision.EPSILON;
+        return isSignificant(velocity.magnitudeSquared());
     }
 
     /**
