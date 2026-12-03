@@ -26,14 +26,28 @@ public record Rectangle(double width, double height, Point2D center) {
         return new Point2D(center.x() + halfWidth(), center.y() - halfHeight());
     }
 
-    public boolean contains(Circle circle) {
-        Point2D circleCenter = circle.center();
-        double radius = circle.radius();
-        Point2D topLeft = getTopLeft();
-        Point2D bottomRight = getBottomRight();
-        return (Precision.compare(circleCenter.x() - radius, topLeft.x()) >= 0
-                && (Precision.compare(circleCenter.x() + radius, bottomRight.x()) <= 0))
-                && Precision.compare(circleCenter.y() - radius, topLeft.y()) >= 0
-                && Precision.compare(circleCenter.y() + radius, bottomRight.y()) <= 0;
+    public double minX() {
+        return getTopLeft().x();
+    }
+
+    public double maxX() {
+        return getBottomRight().x();
+    }
+
+    public double minY() {
+        return getTopLeft().y();
+    }
+
+    public double maxY() {
+        return getBottomRight().y();
+    }
+
+    public boolean contains(final Circle circle) {
+        final Point2D circleCenter = circle.center();
+        final double radius = circle.radius();
+        return Precision.compare(circleCenter.x() - radius, minX()) >= 0
+                && Precision.compare(circleCenter.x() + radius, maxX()) <= 0
+                && Precision.compare(circleCenter.y() - radius, minY()) >= 0
+                && Precision.compare(circleCenter.y() + radius, maxY()) <= 0;
     }
 }
