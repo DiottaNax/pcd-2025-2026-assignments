@@ -24,13 +24,21 @@ public final class SwingGameView implements GameView {
     private static final Color SCORE_COLOR = Color.BLUE;
     private static final Stroke THIN_STROKE = new BasicStroke(1.0f);
     private static final Stroke PLAYER_STROKE = new BasicStroke(2.5f);
+    private static final long MIN_REPAINT_INTERVAL_NANOS = 1_000_000_000L / 60;
 
     private final JFrame frame;
     private final BoardPanel panel;
     private volatile BoardState currentState;
+    private volatile Runnable onClose;
+    private long lastRepaintNanos;
+
+    public SwingGameView(final int width, final int height) {
+        this(width, height, () -> {
+        });
+    }
 
     public SwingGameView(final int width, final int height, final Runnable onClose) {
-        Objects.requireNonNull(onClose, "onClose must not be null");
+        this.onClose = Objects.requireNonNull(onClose, "onClose must not be null");
         this.panel = new BoardPanel(width, height);
         this.frame = new JFrame("Poool");
         this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -40,9 +48,16 @@ public final class SwingGameView implements GameView {
         this.frame.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(final WindowEvent e) {
-                onClose.run();
+                SwingGameView.this.onClose.run();
             }
         });
+    }
+
+    /**
+     * Registers a callback invoked when the user closes the game window.
+     */
+    public void setOnClose(final Runnable onClose) {
+        this.onClose = onClose;
     }
 
     /**
@@ -69,7 +84,13 @@ public final class SwingGameView implements GameView {
     @Override
     public void render(final BoardState state) {
         this.currentState = state;
-        this.panel.repaint();
+        final long now = System.nanoTime();
+        if (this.lastRepaintNanos == 0L
+                || state.status() != GameStatus.RUNNING
+                || now - this.lastRepaintNanos >= MIN_REPAINT_INTERVAL_NANOS) {
+            this.lastRepaintNanos = now;
+            this.panel.repaint();
+        }
     }
 
     private final class BoardPanel extends JPanel {
