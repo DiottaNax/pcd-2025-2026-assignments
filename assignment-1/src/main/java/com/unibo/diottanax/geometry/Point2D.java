@@ -26,7 +26,7 @@ public record Point2D(double x, double y) {
      * @return a Vector2D representing the distance from this point to point p
      */
     public Vector2D distance(final Point2D p) {
-        return new Vector2D(x - p.x(), y - p.y());
+        return new Vector2D(p.x() - x, p.y() - y);
     }
 
     @Override
