@@ -25,8 +25,7 @@ import static java.util.concurrent.TimeUnit.SECONDS;
 public final class SwingGameView implements GameView {
     private static final Color AXIS_COLOR = new Color(210, 210, 210);
     private static final Color SCORE_COLOR = Color.BLUE;
-    private static final Stroke THIN_STROKE = new BasicStroke(1.0f);
-    private static final Stroke PLAYER_STROKE = new BasicStroke(2.5f);
+    private static final double SCREEN_FILL_RATIO = 0.80;
     private static final long MIN_REPAINT_INTERVAL_NANOS = 1_000_000_000L / 60;
 
     private final JFrame frame;
@@ -35,14 +34,15 @@ public final class SwingGameView implements GameView {
     private volatile Runnable onClose;
     private long lastRepaintNanos;
 
-    public SwingGameView(final int width, final int height) {
-        this(width, height, () -> {
+    public SwingGameView(final int boardWidth, final int boardHeight) {
+        this(boardWidth, boardHeight, () -> {
         });
     }
 
-    public SwingGameView(final int width, final int height, final Runnable onClose) {
+    public SwingGameView(final int boardWidth, final int boardHeight, final Runnable onClose) {
         this.onClose = Objects.requireNonNull(onClose, "onClose must not be null");
-        this.panel = new BoardPanel(width, height);
+        final Dimension initialSize = computeResponsiveWindowSize(boardWidth / (double) boardHeight);
+        this.panel = new BoardPanel(initialSize.width, initialSize.height);
         this.frame = new JFrame("Poool");
         this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         this.frame.setContentPane(this.panel);
@@ -54,6 +54,22 @@ public final class SwingGameView implements GameView {
                 SwingGameView.this.onClose.run();
             }
         });
+    }
+
+    private static Dimension computeResponsiveWindowSize(final double aspectRatio) {
+        final java.awt.Rectangle usableBounds = GraphicsEnvironment
+                .getLocalGraphicsEnvironment()
+                .getMaximumWindowBounds();
+        final double maxWidth = usableBounds.width * SCREEN_FILL_RATIO;
+        final double maxHeight = usableBounds.height * SCREEN_FILL_RATIO;
+
+        int width = (int) Math.round(maxWidth);
+        int height = (int) Math.round(width / aspectRatio);
+        if (height > maxHeight) {
+            height = (int) Math.round(maxHeight);
+            width = (int) Math.round(height * aspectRatio);
+        }
+        return new Dimension(Math.max(320, width), Math.max(240, height));
     }
 
     /**
@@ -125,12 +141,17 @@ public final class SwingGameView implements GameView {
                 final double boardPixelHeight = board.height() * scale;
                 final double offsetX = (getWidth() - boardPixelWidth) / 2.0;
                 final double offsetY = (getHeight() - boardPixelHeight) / 2.0;
+                final float thinStrokeWidth = Math.max(1.0f, (float) scale);
+                final float playerStrokeWidth = Math.max(1.5f, (float) (2.5 * scale));
+                final Stroke thinStroke = new BasicStroke(thinStrokeWidth);
+                final Stroke playerStroke = new BasicStroke(playerStrokeWidth);
                 g2.clipRect((int) Math.floor(offsetX), (int) Math.floor(offsetY),
                         (int) Math.ceil(boardPixelWidth), (int) Math.ceil(boardPixelHeight));
-                drawAxes(g2, offsetX, offsetY, boardPixelWidth, boardPixelHeight);
+                drawAxes(g2, offsetX, offsetY, boardPixelWidth, boardPixelHeight, thinStroke);
                 drawHoles(g2, state, board, scale, offsetX, offsetY);
                 drawScores(g2, state, offsetX, offsetY, boardPixelWidth, boardPixelHeight);
-                drawBalls(g2, state, board, scale, offsetX, offsetY);
+                drawBalls(g2, state, board, scale, offsetX, offsetY, thinStroke, playerStroke);
+                drawBoardBorder(g2, offsetX, offsetY, boardPixelWidth, boardPixelHeight, playerStroke, playerStrokeWidth);
                 if (state.status() != GameStatus.RUNNING) {
                     drawGameOverBanner(g2, state.status(), offsetX, offsetY, boardPixelWidth, boardPixelHeight);
                 }
@@ -139,6 +160,50 @@ public final class SwingGameView implements GameView {
             } finally {
                 g2.dispose();
             }
+        }
+
+        private void drawBoardBorder(
+                final Graphics2D g2,
+                final double offsetX,
+                final double offsetY,
+                final double width,
+                final double height,
+                final Stroke borderStroke,
+                final float strokeWidth
+        ) {
+            g2.setColor(Color.BLACK);
+            g2.setStroke(borderStroke);
+            final int inset = Math.max(1, (int) Math.ceil(strokeWidth / 2.0f));
+            final int x = (int) Math.round(offsetX) + inset;
+            final int y = (int) Math.round(offsetY) + inset;
+            final int w = (int) Math.round(width) - inset * 2;
+            final int h = (int) Math.round(height) - inset * 2;
+            g2.drawRect(x, y, w, h);
+        }
+
+        private void updateRenderFps() {
+            this.renderedFrames++;
+            final double elapsedSeconds = this.fpsStopwatch.elapsedTime(SECONDS);
+            if (elapsedSeconds >= 1.0) {
+                this.currentFps = Math.round(this.renderedFrames / elapsedSeconds);
+                this.renderedFrames = 0L;
+                this.fpsStopwatch.reset();
+            }
+        }
+
+        private void displayDeveloperInfo(
+                final Graphics2D g2,
+                final BoardState state,
+                final double offsetX,
+                final double offsetY,
+                final double height
+        ) {
+            final int fontSize = Math.max(12, (int) Math.round(height * 0.025));
+            final double margin = Math.max(10.0, height * 0.02);
+            g2.setFont(new Font(Font.MONOSPACED, Font.BOLD, fontSize));
+            g2.setColor(HUD_COLOR);
+            final String text = "Render FPS: " + this.currentFps + " | Balls: " + state.balls().size();
+            g2.drawString(text, (int) Math.round(offsetX + margin), (int) Math.round(offsetY + height - margin));
         }
 
         private double getScale(final Rectangle board) {
@@ -156,10 +221,11 @@ public final class SwingGameView implements GameView {
                 final double offsetX,
                 final double offsetY,
                 final double width,
-                final double height
+                final double height,
+                final Stroke axisStroke
         ) {
             g2.setColor(AXIS_COLOR);
-            g2.setStroke(THIN_STROKE);
+            g2.setStroke(axisStroke);
             final int cx = (int) Math.round(offsetX + width / 2.0);
             final int cy = (int) Math.round(offsetY + height / 2.0);
             g2.drawLine(cx, (int) offsetY, cx, (int) (offsetY + height));
@@ -210,13 +276,15 @@ public final class SwingGameView implements GameView {
                 final Rectangle board,
                 final double scale,
                 final double offsetX,
-                final double offsetY
+                final double offsetY,
+                final Stroke thinStroke,
+                final Stroke playerStroke
         ) {
             for (final Ball ball : state.balls()) {
                 final double sx = toScreenX(ball.position(), board, scale, offsetX);
                 final double sy = toScreenY(ball.position(), board, scale, offsetY);
                 final double r = ball.radius() * scale;
-                final Stroke stroke = ball.type() == BallType.HUMAN ? PLAYER_STROKE : THIN_STROKE;
+                final Stroke stroke = ball.type() == BallType.HUMAN ? playerStroke : thinStroke;
                 drawBallShape(g2, sx, sy, r, stroke);
                 if (ball.type() != BallType.SMALL) {
                     drawPlayerLabel(g2, ball.type() == BallType.HUMAN ? "H" : "B", sx, sy, r);
