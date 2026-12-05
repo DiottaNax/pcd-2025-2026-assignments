@@ -4,6 +4,7 @@ import com.unibo.diottanax.core.input.CommandListener;
 import com.unibo.diottanax.core.input.CommandQueue;
 import com.unibo.diottanax.core.input.MonitoredCommandQueue;
 import com.unibo.diottanax.core.systems.BoundSystem;
+import com.unibo.diottanax.core.systems.CollisionDetectionSystem;
 import com.unibo.diottanax.core.systems.GameSystem;
 import com.unibo.diottanax.core.systems.InputSystem;
 import com.unibo.diottanax.core.systems.MovementSystem;
@@ -43,7 +44,8 @@ public class BaseGameEngine implements GameEngine {
         return GameSystem.composePipeline(
                 new InputSystem(queue),
                 new MovementSystem(config),
-                new BoundSystem(config)
+                new BoundSystem(config),
+                new CollisionDetectionSystem()
         );
     }
 
