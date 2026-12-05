@@ -28,6 +28,13 @@ public record Ball(int id, Point2D position, Vector2D velocity, double radius, B
         this(id, position, velocity, radius, type, Optional.empty());
     }
 
+    /**
+     * Returns the mass of the ball, which is proportional to its area (radius squared).
+     */
+    public double mass() {
+        return radius * radius; // Area-based mass for 2D simulation
+    }
+
     public Circle toCircle() {
         return new Circle(position, radius);
     }
