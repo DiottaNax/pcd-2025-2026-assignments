@@ -7,6 +7,7 @@ import com.unibo.diottanax.model.GameStatus;
 import com.unibo.diottanax.model.entities.Ball;
 import com.unibo.diottanax.model.entities.BallType;
 import com.unibo.diottanax.model.entities.Hole;
+import com.unibo.diottanax.utils.Stopwatch;
 
 import javax.swing.*;
 import java.awt.*;
@@ -15,6 +16,8 @@ import java.awt.event.WindowEvent;
 import java.awt.geom.Ellipse2D;
 import java.util.Objects;
 import java.util.Optional;
+
+import static java.util.concurrent.TimeUnit.SECONDS;
 
 /**
  * Swing-based implementation of {@link GameView} that renders the Poool board asynchronously on the EDT.
@@ -94,6 +97,11 @@ public final class SwingGameView implements GameView {
     }
 
     private final class BoardPanel extends JPanel {
+        private static final Color HUD_COLOR = Color.CYAN;
+        private final Stopwatch fpsStopwatch = new Stopwatch();
+        private long renderedFrames;
+        private long currentFps;
+
         BoardPanel(final int width, final int height) {
             setPreferredSize(new Dimension(width, height));
             setBackground(Color.WHITE);
@@ -126,6 +134,8 @@ public final class SwingGameView implements GameView {
                 if (state.status() != GameStatus.RUNNING) {
                     drawGameOverBanner(g2, state.status(), offsetX, offsetY, boardPixelWidth, boardPixelHeight);
                 }
+                updateRenderFps();
+                displayDeveloperInfo(g2, state, offsetX, offsetY, boardPixelHeight);
             } finally {
                 g2.dispose();
             }
