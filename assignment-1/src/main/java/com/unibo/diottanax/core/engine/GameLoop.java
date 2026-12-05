@@ -3,6 +3,7 @@ package com.unibo.diottanax.core.engine;
 import com.unibo.diottanax.core.systems.GameSystem;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.model.GameStatus;
+import com.unibo.diottanax.utils.Logger;
 import com.unibo.diottanax.utils.Stopwatch;
 import com.unibo.diottanax.view.GameView;
 
@@ -72,7 +73,7 @@ final class GameLoop implements Runnable {
         this.frameCount++;
         final double elapsedSeconds = this.fpsStopwatch.elapsedTime(SECONDS);
         if (elapsedSeconds >= 1.0) {
-            System.out.printf("FPS: %.1f%n", this.frameCount / elapsedSeconds);
+            Logger.info("FPS: " + Math.round(this.frameCount / elapsedSeconds));
             this.frameCount = 0L;
             this.fpsStopwatch.reset();
         }
