@@ -31,6 +31,20 @@ public final class BoardStateFactory {
         return createGridBoardState(3, 5, 8.0);
     }
 
+    /**
+     * Returns an initial state with 500 small target balls arranged in a central 10x50 grid.
+     */
+    public static BoardState getMediumBoardInitialState() {
+        return createGridBoardState(10, 50, 6.0);
+    }
+
+    /**
+     * Returns an initial state with 2000 small target balls arranged in a central 25x80 grid.
+     */
+    public static BoardState getLargeBoardInitialState() {
+        return createGridBoardState(25, 80, 4.0);
+    }
+
     private static BoardState createGridBoardState(final int rows, final int cols, final double smallBallRadius) {
         final var config = createDefaultConfig();
         final var balls = new ArrayList<Ball>(rows * cols + 2);
