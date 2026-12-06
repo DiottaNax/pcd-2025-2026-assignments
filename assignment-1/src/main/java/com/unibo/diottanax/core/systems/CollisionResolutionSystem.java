@@ -39,13 +39,7 @@ public class CollisionResolutionSystem implements GameSystem {
                 .map(CollisionDetected.class::cast)
                 .collect(Collectors.toList());
     }
-
-    private Set<GameEvent> filterOutCollisionEvents(final Set<GameEvent> events) {
-        return events.stream()
-                .filter(event -> !(event instanceof CollisionDetected))
-                .collect(Collectors.toSet());
-    }
-
+    
     private List<Ball> updateBalls(final List<Ball> balls, final List<CollisionDetected> collisions) {
         final var updatedBalls = new ArrayList<>(balls);
         collisions.forEach(collision ->
