@@ -39,7 +39,7 @@ public class CollisionResolutionSystem implements GameSystem {
                 .map(CollisionDetected.class::cast)
                 .collect(Collectors.toList());
     }
-    
+
     private List<Ball> updateBalls(final List<Ball> balls, final List<CollisionDetected> collisions) {
         final var updatedBalls = new ArrayList<>(balls);
         collisions.forEach(collision ->
@@ -85,8 +85,8 @@ public class CollisionResolutionSystem implements GameSystem {
             velA = velA.sum(impulse.mul(-inverseMassA));
             velB = velB.sum(impulse.mul(inverseMassB));
         }
-        final Ball updatedA = updateLastHit(ballA.withPosition(posA).withVelocity(velA), ballB.type());
-        final Ball updatedB = updateLastHit(ballB.withPosition(posB).withVelocity(velB), ballA.type());
+        final Ball updatedA = updateLastHit(ballA.withPosition(posA).withVelocity(velA), ballB);
+        final Ball updatedB = updateLastHit(ballB.withPosition(posB).withVelocity(velB), ballA);
         balls.set(idxA, updatedA);
         balls.set(idxB, updatedB);
     }
@@ -113,12 +113,21 @@ public class CollisionResolutionSystem implements GameSystem {
                 : new Vector2D(1.0, 0.0);
     }
 
-    private Ball updateLastHit(final Ball target, final BallType hitterType) {
+    private Ball updateLastHit(final Ball target, final Ball hitter) {
         if (target.type() != BallType.SMALL) {
             return target;
         }
-        return hitterType == BallType.SMALL
-                ? target.withLastHitBy(null)
-                : target.withLastHitBy(hitterType);
+        return hitter.type() == BallType.SMALL
+                ? propagateLastHit(target, hitter)
+                : target.withLastHitBy(hitter.type());
+    }
+    
+    private Ball propagateLastHit(final Ball target, final Ball hitter) {
+        if (target.type() != BallType.SMALL) {
+            return target;
+        }
+        return hitter.lastHitBy().isPresent()
+                ? target.withLastHitBy(hitter.lastHitBy().get())
+                : target;
     }
 }
