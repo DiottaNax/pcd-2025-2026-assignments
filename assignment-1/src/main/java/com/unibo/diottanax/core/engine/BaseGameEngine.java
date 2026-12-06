@@ -3,12 +3,7 @@ package com.unibo.diottanax.core.engine;
 import com.unibo.diottanax.core.input.CommandListener;
 import com.unibo.diottanax.core.input.CommandQueue;
 import com.unibo.diottanax.core.input.MonitoredCommandQueue;
-import com.unibo.diottanax.core.systems.BoundSystem;
-import com.unibo.diottanax.core.systems.CollisionDetectionSystem;
-import com.unibo.diottanax.core.systems.CollisionResolutionSystem;
-import com.unibo.diottanax.core.systems.GameSystem;
-import com.unibo.diottanax.core.systems.InputSystem;
-import com.unibo.diottanax.core.systems.MovementSystem;
+import com.unibo.diottanax.core.systems.*;
 import com.unibo.diottanax.model.BoardConfig;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.view.GameView;
@@ -42,7 +37,7 @@ public class BaseGameEngine implements GameEngine {
      * Subclasses can override this to plug in concurrent implementations of the systems.
      */
     protected GameSystem createPipeline(final BoardConfig config, final CommandQueue queue) {
-        return GameSystem.composePipeline(
+        return GameSystem.composeBenchmarkedPipeline(
                 new InputSystem(queue),
                 new MovementSystem(config),
                 new CollisionDetectionSystem(),

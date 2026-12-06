@@ -12,7 +12,7 @@ public class Poool {
     private static final double KICK_IMPULSE = 300.0;
 
     public static void main(final String... args) {
-        final var initialState = BoardStateFactory.getSmallBoardInitialState();
+        final var initialState = BoardStateFactory.getLargeBoardInitialState();
         final var boardShape = initialState.config().boardShape();
         final var view = new SwingGameView((int) boardShape.width(), (int) boardShape.height());
         final GameEngine engine = new BaseGameEngine(initialState, view);
