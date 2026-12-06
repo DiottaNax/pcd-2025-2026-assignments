@@ -30,8 +30,7 @@ public class CollisionResolutionSystem implements GameSystem {
             return state;
         }
         final var updatedBalls = updateBalls(state.balls(), collisions);
-        final var remainingEvents = filterOutCollisionEvents(state.events());
-        return state.withBallsAndEvents(updatedBalls, remainingEvents);
+        return state.withBalls(updatedBalls);
     }
 
     private List<CollisionDetected> collectCollisionEvents(final Set<GameEvent> events) {

@@ -8,6 +8,8 @@ import com.unibo.diottanax.model.BoardConfig;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.view.GameView;
 
+import java.util.Set;
+
 import static java.lang.Thread.State.NEW;
 
 /**
@@ -37,7 +39,9 @@ public class BaseGameEngine implements GameEngine {
      * Subclasses can override this to plug in concurrent implementations of the systems.
      */
     protected GameSystem createPipeline(final BoardConfig config, final CommandQueue queue) {
+        final GameSystem clearEventsSystem = (s, dt) -> s.withEvents(Set.of());
         return GameSystem.composeBenchmarkedPipeline(
+                clearEventsSystem, // Clear events at the start of each tick
                 new InputSystem(queue),
                 new MovementSystem(config),
                 new CollisionDetectionSystem(),
