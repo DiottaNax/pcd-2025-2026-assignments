@@ -44,7 +44,8 @@ public class BaseGameEngine implements GameEngine {
                 new HoleSystem(),
                 new CollisionDetectionSystem(),
                 new CollisionResolutionSystem(),
-                new BoundSystem(config)
+                new BoundSystem(config),
+                new RulesSystem()
         );
     }
 
