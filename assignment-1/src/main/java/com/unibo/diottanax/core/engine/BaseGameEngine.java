@@ -8,8 +8,6 @@ import com.unibo.diottanax.model.BoardConfig;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.view.GameView;
 
-import java.util.Set;
-
 import static java.lang.Thread.State.NEW;
 
 /**
@@ -43,6 +41,7 @@ public class BaseGameEngine implements GameEngine {
                 new ClearEventsSystem(),
                 new InputSystem(queue),
                 new MovementSystem(config),
+                new HoleSystem(),
                 new CollisionDetectionSystem(),
                 new CollisionResolutionSystem(),
                 new BoundSystem(config)
