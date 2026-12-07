@@ -1,0 +1,72 @@
+.mermaid caption:{Diagramma dell'architettura di parallelizzazione dei sistemi}
+    classDiagram
+        direction TB
+
+        class SubTask~R~ {
+            <<interface>>
+            +compute() R
+        }
+
+        class SplittableTask~R~ {
+            <<interface>>
+            +split(partitions: int) List~SubTask~
+            +combine(results: List~R~) R
+        }
+
+        class Delegator {
+            <<interface>>
+            +execute(task: SplittableTask~R~) R
+            +stop() void
+        }
+
+        class ThreadPoolDelegator {
+            -List~WorkerThread~ workers
+            +execute(task: SplittableTask~R~) R
+            +stop() void
+        }
+
+        class WorkerThread {
+            -int workerId
+            -long lastGeneration
+            +run() void
+        }
+
+        class BatchDispatcherMonitor {
+            <<monitor>>
+            -long generation
+            -int remaining
+            -boolean stopped
+            +dispatchAndAwait(jobs: List~Runnable~) void
+            +awaitJob(workerId: int, lastGen: long) Runnable
+            +completeJob() void
+            +stop() void
+        }
+
+        class ExecutorTaskDelegator {
+            -ExecutorService executor
+            +execute(task: SplittableTask~R~) R
+            +stop() void
+        }
+
+        class CollisionDetectionSystem {
+            #detectCollisions(balls: List~Ball~) Set~GameEvent~
+            #detectCollisionsForBall(balls: List~Ball~, idx: int) Stream~GameEvent~
+        }
+
+        class ConcurrentCollisionDetectionSystem {
+            -Delegator delegator
+            #detectCollisions(balls: List~Ball~) Set~GameEvent~
+        }
+
+        Delegator <|.. ThreadPoolDelegator
+        Delegator <|.. ExecutorTaskDelegator
+        Delegator ..> SplittableTask~R~ : splits & combines
+        SplittableTask~R~ ..> SubTask~R~ : creates
+
+        ThreadPoolDelegator *-- WorkerThread : owns pool
+        ThreadPoolDelegator o--> BatchDispatcherMonitor : dispatch and await
+        ThreadPoolDelegator ..> SubTask~R~ 
+        WorkerThread o--> BatchDispatcherMonitor : awaits new job / completes job
+        CollisionDetectionSystem <|-- ConcurrentCollisionDetectionSystem
+        ConcurrentCollisionDetectionSystem o--> Delegator : delegates work
+        ConcurrentCollisionDetectionSystem ..> SplittableTask~R~ : creates

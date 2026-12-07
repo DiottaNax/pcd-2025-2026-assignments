@@ -55,4 +55,31 @@ La gestione degli input richiede un design leggermente più complesso, in quanto
 Per garantire una gestione unificata dei flussi di input, anche gli input del bot vengono inviati da un thread separato, che simula l'input umano.
 Pertanto il `CommandListener` funge da _observer_ per gli input provenienti dai thread di input, salvandoli in una coda di comandi che viene poi processata dal `GameLoop` durante la simulazione.
 
-.include {../diagrams/input.qd} 
+.include {../diagrams/input.qd}
+
+### Parallelizzazione dei sistemi
+
+Per soddisfare i requisiti non funzionali relativi alle prestazioni del sistema con configurazioni da migliaia di palline, è stato implementato un design che permette di parallelizzare i sistemi di gioco più onerosi in termini di risorse.
+Per separare la logica di suddivisione del dominio dal meccanismo concreto di esecuzione parallela, il design introduce tre astrazioni complementari:
+
+- **`SubTask`:** interfaccia funzionale che rappresenta una singola unità di calcolo indipendente (`compute()`), restituendo il proprio risultato parziale.
+- **`SplittableTask`:** rappresenta un'unità di lavoro divisibile in sotto-task (`SubTask`) indipendenti i cui risultati parziali possono poi essere aggregati in un unico risultato finale.
+In questo modo ciascun sistema può decidere autonomamente la strategia di partizionamento più adatta.
+- **`Delegator`:** interfaccia incaricata di eseguire in modo bloccante uno `SplittableTask` secondo una specifica strategia concorrente e di gestire la terminazione pulita delle risorse thread sottostanti.
+
+Su questa astrazione si innestano le due implementazioni richieste dalla specifica:
+
+1. **`ThreadPoolDelegator` (Platform Threads + Monitor custom):** istanzia una sola volta all'avvio un insieme fisso di _platform thread_ persistenti, evitando l'overhead di creazione e distruzione dei thread a ogni tick e riutilizzandoli sia tra frame consecutivi sia tra sistemi diversi della pipeline.
+Il coordinamento tra il thread master (`GameLoop`) e i worker avviene attraverso un apposito monitor, che implementa un meccanismo di _barrier_ per sincronizzare l'esecuzione dei sotto-task e la raccolta dei risultati:
+   - i worker attendono passivamente nel monitor fino all'arrivo di una nuova operazione.
+   - il master deposita i sotto-task, risveglia tutti i worker e attende il completamento dell'intero batch;
+   - ciascun worker esegue il proprio sotto-task fuori dal monitor in parallelo, salva il risultato nello slot dedicato e, quando l'ultimo worker termina, risveglia il master;
+   - allo spegnimento, il monitor imposta il flag di terminazione e risveglia tutti i worker per un'uscita cooperativa pulita.
+2. **`ExecutorTaskDelegator` (Java Executor Framework):** realizza l'approccio task-based incapsulando un `ExecutorService` su platform thread.
+I sotto-task prodotti da `split(...)` vengono sottomessi tramite `invokeAll(...)` e i risultati parziali vengono raccolti dai rispettivi `Future<R>` prima della fase di "fusione".
+
+.include {../diagrams/concurrency.qd}
+
+A differenza dei sistemi di movimento, controllo dei bordi e delle collisioni, che eseguono processi _embarrassingly parallel_ con scritture disgiunte o sola lettura, la risoluzione delle collisioni presenta possibili dipendenze tra coppie che condividono una stessa biglia.
+Per questo motivo viene mantenuta separata, evitando data race sul medesimo stato; inoltre, da una prima analisi la risoluzione delle collisioni in parallelo, per quanto abbia soluzioni possibili (sebbene particolarmente complesse), non sembrerebbe portare vantaggi significativi in termini di prestazioni.
+La risoluzione infatti richiede semplicemente di scorrere una lista di collisioni e risolverle una alla volta sequenzialmente.
