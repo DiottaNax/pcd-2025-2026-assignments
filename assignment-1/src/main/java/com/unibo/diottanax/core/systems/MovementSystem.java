@@ -3,6 +3,7 @@ package com.unibo.diottanax.core.systems;
 import com.unibo.diottanax.geometry.Vector2D;
 import com.unibo.diottanax.model.BoardConfig;
 import com.unibo.diottanax.model.BoardState;
+import com.unibo.diottanax.model.entities.Ball;
 
 import static com.unibo.diottanax.geometry.Precision.isSignificant;
 
@@ -20,17 +21,20 @@ public class MovementSystem implements GameSystem {
     public BoardState update(final BoardState state, final double deltaTime) {
         final var balls = state.balls()
                 .stream()
-                .map(ball -> {
-                    if (!ball.isMoving()) {
-                        return ball;
-                    }
-                    final var newVelocity = applyFriction(ball.velocity(), deltaTime);
-                    final var newPosition = ball.position().sum(newVelocity.mul(deltaTime));
-                    return ball
-                            .withPosition(newPosition)
-                            .withVelocity(newVelocity);
-                }).toList();
+                .map(ball -> updateBall(ball, deltaTime))
+                .toList();
         return state.withBalls(balls);
+    }
+
+    protected Ball updateBall(final Ball ball, final double deltaTime) {
+        if (!ball.isMoving()) {
+            return ball;
+        }
+        final var newVelocity = applyFriction(ball.velocity(), deltaTime);
+        final var newPosition = ball.position().sum(newVelocity.mul(deltaTime));
+        return ball
+                .withPosition(newPosition)
+                .withVelocity(newVelocity);
     }
 
     private Vector2D applyFriction(final Vector2D velocity, final double deltaTime) {
