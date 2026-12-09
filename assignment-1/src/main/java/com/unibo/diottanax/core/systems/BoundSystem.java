@@ -25,7 +25,7 @@ public class BoundSystem implements GameSystem {
         return state.withBalls(balls);
     }
 
-    private Ball constrainBall(final Ball ball) {
+    protected Ball constrainBall(final Ball ball) {
         if (this.bounds.contains(ball.toCircle())) {
             return ball;
         }
