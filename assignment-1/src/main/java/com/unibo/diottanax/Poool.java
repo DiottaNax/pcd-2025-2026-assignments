@@ -1,6 +1,6 @@
 package com.unibo.diottanax;
 
-import com.unibo.diottanax.core.engine.BaseGameEngine;
+import com.unibo.diottanax.core.engine.ConcurrentGameEngine;
 import com.unibo.diottanax.core.engine.GameEngine;
 import com.unibo.diottanax.core.input.BotAgent;
 import com.unibo.diottanax.core.input.RandomBotAgent;
@@ -12,10 +12,11 @@ public class Poool {
     private static final double KICK_IMPULSE = 300.0;
 
     public static void main(final String... args) {
-        final var initialState = BoardStateFactory.getLargeBoardInitialState();
+        final var initialState = BoardStateFactory.getMassiveBoardInitialState();
         final var boardShape = initialState.config().boardShape();
         final var view = new SwingGameView((int) boardShape.width(), (int) boardShape.height());
-        final GameEngine engine = new BaseGameEngine(initialState, view);
+        final GameEngine engine = new ConcurrentGameEngine(initialState, view);
+        //final GameEngine engine = new BaseGameEngine(initialState, view);
         final BotAgent bot = new RandomBotAgent(engine.getCommandListener());
         new KeyboardInput(engine.getCommandListener(), KICK_IMPULSE).attachTo(view.getCanvas());
         view.setOnClose(() -> {
