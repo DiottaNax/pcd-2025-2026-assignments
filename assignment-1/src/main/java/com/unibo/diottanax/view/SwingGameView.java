@@ -30,7 +30,7 @@ public final class SwingGameView implements GameView {
         final Dimension initialSize = computeResponsiveWindowSize(boardWidth / (double) boardHeight);
         this.panel = new BoardPanel(initialSize.width, initialSize.height);
         this.frame = new JFrame("Poool");
-        this.frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        this.frame.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         this.frame.setContentPane(this.panel);
         this.frame.pack();
         this.frame.setLocationRelativeTo(null);

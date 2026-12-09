@@ -3,6 +3,7 @@ package com.unibo.diottanax.core.engine;
 import com.unibo.diottanax.core.systems.GameSystem;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.model.GameStatus;
+import com.unibo.diottanax.utils.FpsTracker;
 import com.unibo.diottanax.utils.Logger;
 import com.unibo.diottanax.utils.Stopwatch;
 import com.unibo.diottanax.view.GameView;
@@ -21,8 +22,6 @@ final class GameLoop implements Runnable {
     private final BoardState initialState;
     private final GameSystem pipeline;
     private final GameView view;
-    private final Stopwatch fpsStopwatch = new Stopwatch();
-    private long frameCount;
     private volatile boolean stopped;
 
     public GameLoop(final BoardState initialState, final GameSystem pipeline, final GameView view) {
@@ -50,8 +49,7 @@ final class GameLoop implements Runnable {
         BoardState state = this.initialState;
         this.view.render(state); // Render the initial state before starting the loop
         final var stopwatch = new Stopwatch(); // Creating a stopwatch automatically starts it
-        this.fpsStopwatch.reset();
-        this.frameCount = 0L;
+        final var fpsTracker = new FpsTracker();
         while (!this.stopped && state.status() == GameStatus.RUNNING) {
             final double deltaTime = Math.min(
                     stopwatch.elapsedTime(SECONDS),
@@ -63,20 +61,18 @@ final class GameLoop implements Runnable {
             stopwatch.reset();
             state = this.pipeline.update(state, deltaTime);
             this.view.render(state);
-            printFps();
+            fpsTracker.recordFrame().ifPresent(fps -> Logger.info("FPS: " + fps));
             waitRemainingFrameTime(stopwatch);
         }
         this.view.render(state);
+        logSummary(state.status(), fpsTracker);
     }
 
-    private void printFps() {
-        this.frameCount++;
-        final double elapsedSeconds = this.fpsStopwatch.elapsedTime(SECONDS);
-        if (elapsedSeconds >= 1.0) {
-            Logger.info("FPS: " + Math.round(this.frameCount / elapsedSeconds));
-            this.frameCount = 0L;
-            this.fpsStopwatch.reset();
-        }
+    private void logSummary(final GameStatus finalStatus, final FpsTracker fpsTracker) {
+        final String details = fpsTracker.summary()
+                .map(FpsTracker.Summary::toString)
+                .orElse("Not enough samples to compute FPS statistics.");
+        Logger.info("Game Ended (" + finalStatus + ") - " + details);
     }
 
     private void waitRemainingFrameTime(final Stopwatch stopwatch) {
