@@ -34,12 +34,12 @@ public class HoleSystem implements GameSystem {
         return state.balls().stream().filter(ball -> !ballsToRemove.contains(ball.id())).toList();
     }
 
-    private Set<BallPocketed> collectBallPocketedEvents(final BoardState state) {
+    protected Set<BallPocketed> collectBallPocketedEvents(final BoardState state) {
         final var holes = state.config().holes().stream().map(Hole::toCircle).toList();
         return state.balls().stream().filter(ball -> isBallPocketed(ball, holes)).map(BallPocketed::new).collect(Collectors.toSet());
     }
 
-    private boolean isBallPocketed(final Ball ball, final List<Circle> holes) {
+    protected boolean isBallPocketed(final Ball ball, final List<Circle> holes) {
         return holes.stream().anyMatch(hole -> hole.contains(ball.position()));
     }
 }
