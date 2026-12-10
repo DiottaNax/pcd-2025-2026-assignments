@@ -1,7 +1,7 @@
 package com.unibo.diottanax;
 
-import com.unibo.diottanax.core.engine.ConcurrentGameEngine;
 import com.unibo.diottanax.core.engine.GameEngine;
+import com.unibo.diottanax.core.engine.TaskBasedGameEngine;
 import com.unibo.diottanax.core.input.BotAgent;
 import com.unibo.diottanax.core.input.RandomBotAgent;
 import com.unibo.diottanax.model.BoardStateFactory;
@@ -15,7 +15,8 @@ public class Poool {
         final var initialState = BoardStateFactory.getMassiveBoardInitialState();
         final var boardShape = initialState.config().boardShape();
         final var view = new SwingGameView((int) boardShape.width(), (int) boardShape.height());
-        final GameEngine engine = new ConcurrentGameEngine(initialState, view);
+        final GameEngine engine = new TaskBasedGameEngine(initialState, view);
+        // final GameEngine engine = new ConcurrentGameEngine(initialState, view);
         //final GameEngine engine = new BaseGameEngine(initialState, view);
         final BotAgent bot = new RandomBotAgent(engine.getCommandListener());
         new KeyboardInput(engine.getCommandListener(), KICK_IMPULSE).attachTo(view.getCanvas());
