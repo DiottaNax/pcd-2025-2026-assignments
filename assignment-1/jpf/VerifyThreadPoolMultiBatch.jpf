@@ -1,4 +1,4 @@
-target = com.unibo.diottanax.jpf.VerifyThreadPoolMultiBatch
+target = com.unibo.diottanax.jpf.VerifyThreadPoolMultiTick
 classpath = build
 vm.enable_assertions = *
 listener = gov.nasa.jpf.listener.PreciseRaceDetector

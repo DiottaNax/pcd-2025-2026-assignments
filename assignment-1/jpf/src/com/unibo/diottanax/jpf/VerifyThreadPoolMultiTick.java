@@ -9,9 +9,10 @@ import java.util.List;
 
 /**
  * Verifies barrier reuse across 2 consecutive batches (2 workers, 3 sub-tasks):
- * no deadlocks, no data races, exact-once execution, full result visibility, and clean stop.
+ * no deadlocks, no data races, exact-once execution, full result visibility,
+ * and clean stop.
  */
-public final class VerifyThreadPoolMultiBatch {
+public final class VerifyThreadPoolMultiTick {
 
     final static int NUM_TICKS = 2;
 
@@ -19,7 +20,8 @@ public final class VerifyThreadPoolMultiBatch {
         final ThreadPoolDelegator delegator = new ThreadPoolDelegator(2);
 
         for (int tick = 1; tick <= NUM_TICKS; tick++) {
-            final int base = tick * 10; // differentiate sums based on tick number (first tick has sum 33, second tick has sum 63)
+            final int base = tick * 10; // differentiate sums based on tick number (first tick has sum 33, second tick
+                                        // has sum 63)
             final int[] runCounts = new int[3];
             final int sum = delegator.execute(new SplittableTask<>() {
                 @Override
@@ -36,8 +38,7 @@ public final class VerifyThreadPoolMultiBatch {
                             () -> {
                                 runCounts[2]++;
                                 return base + 2;
-                            }
-                    );
+                            });
                 }
 
                 @Override
@@ -45,8 +46,8 @@ public final class VerifyThreadPoolMultiBatch {
                     return results.get(0) + results.get(1) + results.get(2);
                 }
             });
-            assert Arrays.stream(runCounts).allMatch(count -> count == 1) :
-                    "Each sub-task must run exactly once: " + Arrays.toString(runCounts);
+            assert Arrays.stream(runCounts).allMatch(count -> count == 1)
+                    : "Each sub-task must run exactly once: " + Arrays.toString(runCounts);
             assert sum == base * 3 + 3 : "Unexpected sum: " + sum;
         }
         delegator.stop();

@@ -10,12 +10,12 @@ echo "=== Compiling Java 11 sources ==="
 javac -d build $(find src -name "*.java")
 
 echo ""
-echo "=== Running VerifyThreadPoolMultiBatch ==="
-java -jar "$JPF_JAR" VerifyThreadPoolMultiBatch.jpf 2>&1 | tee "$OUT_DIR/multi-batch.log"
+echo "=== Running VerifyThreadPoolMultiTick ==="
+java -jar "$JPF_JAR" VerifyThreadPoolMultiTick.jpf 2>&1 | tee "$OUT_DIR/multi-tick.log"
 
 echo ""
 echo "=== Running VerifyThreadPoolConcurrentStop ==="
 java -jar "$JPF_JAR" VerifyThreadPoolConcurrentStop.jpf 2>&1 | tee "$OUT_DIR/concurrent-stop.log"
 
 echo ""
-echo "Saved JPF outputs to $OUT_DIR/multi-batch.log and $OUT_DIR/concurrent-stop.log"
+echo "Saved JPF outputs to $OUT_DIR/multi-tick.log and $OUT_DIR/concurrent-stop.log"
