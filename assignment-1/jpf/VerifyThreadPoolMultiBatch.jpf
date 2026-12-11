@@ -1,0 +1,5 @@
+target = com.unibo.diottanax.jpf.VerifyThreadPoolMultiBatch
+classpath = build
+vm.enable_assertions = *
+listener = gov.nasa.jpf.listener.PreciseRaceDetector
+report.console.property_violation = error,trace

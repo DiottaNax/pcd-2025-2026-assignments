@@ -1,5 +1,7 @@
 package com.unibo.diottanax.core.concurrency;
 
+import com.unibo.diottanax.utils.Logger;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -73,7 +75,8 @@ public final class ThreadPoolDelegator implements Delegator {
 
     @Override
     public void stop() {
-        this.monitor.stop();
         this.workers.forEach(Thread::interrupt);
+        this.monitor.stop();
+        Logger.info("ThreadPoolDelegator stopped gracefully");
     }
 }
