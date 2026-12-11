@@ -1,0 +1,23 @@
+JavaPathfinder core system v8.0 (rev c517709377c52fc91f04544fa8e3c2eaed9b3341) - (C) 2005-2014 United States Government. All rights reserved.
+
+
+====================================================== system under test
+com.unibo.diottanax.jpf.VerifyThreadPoolMultiTick.main()
+
+====================================================== search started: 12/11/26, 3:15 PM
+[WARNING] orphan NativePeer method: jdk.internal.reflect.Reflection.getCallerClass(I)Ljava/lang/Class;
+
+====================================================== results
+no errors detected
+
+====================================================== statistics
+elapsed time:       00:02:18
+states:             new=634367,visited=1091658,backtracked=1726025,end=192
+search:             maxDepth=341,constraints=0
+choice generators:  thread=634367 (signal=0,lock=3244,sharedRef=497974,threadApi=2,reschedule=87159), data=0
+heap:               new=654573,released=304876,maxLive=1399,gcCycles=1707700
+instructions:       45035122
+max memory:         579MB
+loaded code:        classes=211,methods=4310
+
+====================================================== search finished: 12/11/26, 3:17 PM
