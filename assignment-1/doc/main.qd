@@ -42,6 +42,10 @@
 
 .include {./chapters/design.qd}  
 
+# Valutazione delle prestazioni
+
+.include {./chapters/performance.qd}
+
 # Sviluppo
 
 .codebox

@@ -1,0 +1,92 @@
+In questa sezione viene presentata la valutazione sperimentale delle prestazioni delle diverse implementazioni della pipeline di simulazione,
+confrontando la versione sequenziale con le due varianti concorrenti richieste al variare sia del numero di biglie sia del grado di parallelismo.
+
+## Metodologia sperimentale
+
+Per ottenere dati riproducibili e confrontabili è stata implementata una semplice suite di benchmark utilizzando Antigravity.
+Tutti i test sono stati eseguiti su una macchina con CPU `AMD Ryzen AI 9 HX 370` (12 core fisici / 24 thread logici, architettura ibrida composta da 4 core di performance e 8 core di efficienza), sistema operativo Linux con alimentazione collegata (per ottenere il massimo delle prestazioni), JVM Java 21+.
+La suite di test utilizza una combinazione di parametri fissi e variabili per misurare le prestazioni della simulazione in condizioni controllate:
+- **Stato iniziale deterministico:** ogni configurazione parte dallo stesso `BoardState` in cui tutte le biglie sono in movimento sin dal primo tick con velocità iniziale predefinita e direzioni generate con seed fisso,
+così da stressare contemporaneamente tutti i sistemi fisici (movimento, rilevamento e risoluzione delle collisioni, rimbalzi sui bordi e controllo delle buche).
+- **Timestep fisso e warmup JIT:** la simulazione avanza con .math content:{\Delta t = 1/60\,\text{s}} fisso.
+Prima dell'avvio delle misurazioni viene eseguito un warmup globale della JVM su tutti i percorsi di codice.
+Terminato il warmup, viene ripristinato lo stato iniziale prima dei tick misurati (100 tick per 500 biglie, 80 per 2000, 40 per 4500).
+- **Dimensioni della board e configurazioni testate:** sono stati valutati tre scenari crescenti (**500**, **2000** e **4500** biglie piccole) incrociati con:
+  - **Strategie di esecuzione:** `Sequential`, `ThreadPoolDelegator` e `ExecutorTaskDelegator`.
+  - **Granularità della pipeline:** modalità **`selective`** (parallelizza esclusivamente il collo di bottiglia .math content:{O(N^2)} della `CollisionDetection`) rispetto alla modalità **`full`** (parallelizza tutti e quattro i sistemi "embarrassingly parallel": `Movement`, `Hole`, `CollisionDetection` e `Bound`).
+  - **Numero di worker thread:** .math content:{T \in \{1, 2, 4, 8, 12, 16, 23, 24, 48\}}, così da coprire il regime sotto-allocato, i core fisici (12), l'SMT parziale (16), il numero di thread logici (24) e l'oversubscription spinta (48).
+
+## Quadro riassuntivo dei risultati
+
+La tabella seguente sintetizza le prestazioni migliori rilevate per ciascuna dimensione della board (i dati completi sono salvati in `doc/data/benchmark.csv`):
+
+| Biglie | Sequenziale (avg) | Miglior `ThreadPool` | Miglior `Executor` | Speedup massimo |
+| :---: | :---: | :---: | :---: | :---: |
+| **500** | `0.8554 ms` (1169.1 FPS) | `0.230 ms` (24t, `selective`, **4357.8 FPS**) | `0.229 ms` (23t, `selective`, **4369.9 FPS**) | **3.74x** |
+| **2000** | `11.312 ms` (88.40 FPS) | `1.822 ms` (23t, `selective`, **548.8 FPS**) | `1.878 ms` (23t, `full`, **532.4 FPS**) | **6.21x** |
+| **4500** | `58.465 ms` (17.1 FPS) | `9.168 ms` (23t, `selective`, **109.1 FPS**) | `8.793 ms` (48t, `full`, **113.7 FPS**) | **6.65x** |
+
+Come previsto dalla legge di Amdahl/Gustafson,
+lo speedup massimo cresce monotonicamente al crescere del numero di biglie:
+all'aumentare di
+.math content:{N}
+il peso computazionale della fase quadratica
+.math content:{O(N^2)}
+sovrasta sempre più la frazione sequenziale della pipeline (in particolare la rilevazione delle collisioni) e il costo fisso dell'overhead di sincronizzazione tra i thread.
+Nello scenario da 4500 biglie è nettamente chiaro che la parallelizzazione trasforma una simulazione sequenziale non fluida (**17.1 FPS**, `58.47 ms`/tick) in una simulazione quasi 7 volte più veloce (**>113 FPS**, `8.79 ms`/tick) e di conseguenza molto più fluida.
+
+## Scalabilità rispetto al numero di thread
+
+Analizzando in dettaglio il caso più oneroso (**4500 biglie**), è possibile osservare il comportamento delle due implementazioni concorrenti lungo l'intero spettro di thread:
+
+|  Thread  | `ThreadPool` (`selective`) | `ThreadPool` (`full`) | `Executor` (`selective`) | `Executor` (`full`) |
+| :------: | :------------------------: | :-------------------: | :----------------------: | :-----------------: |
+| **Seq**  | `58.47 ms` (1.00x)         | —                     | —                        | —                   |
+| **1**    | `58.03 ms` (1.01x)         | `56.70 ms` (1.03x)    | `57.19 ms` (1.02x)       | `56.52 ms` (1.03x)  |
+| **2**    | `28.82 ms` (2.03x)         | `30.22 ms` (1.94x)    | `30.22 ms` (1.93x)       | `29.96 ms` (1.95x)  |
+| **4**    | `16.06 ms` (3.64x)         | `17.32 ms` (3.38x)    | `17.21 ms` (3.40x)       | `17.45 ms` (3.35x)  |
+| **8**    | `12.73 ms` (4.59x)         | `12.90 ms` (4.53x)    | `12.37 ms` (4.73x)       | `13.12 ms` (4.46x)  |
+| **12**   | `9.31 ms` (6.28x)          | `10.03 ms` (5.83x)    | `9.99 ms`  (5.85x)       | `9.52 ms`  (6.14x)  |
+| **16**   | `10.94 ms` (5.34x)         | `10.56 ms` (5.54x)    | `11.16 ms` (5.24x)       | `10.43 ms` (5.60x)  |
+| **23**   | `9.16 ms` (6.38x)          | `9.53 ms`  (6.14x)    | `9.88 ms`  (5.92x)       | `9.59 ms`  (6.10x)  |
+| **24**   | `10.45 ms` (5.59x)         | `9.53 ms`  (6.13x)    | `10.72 ms` (5.45x)       | `9.59 ms`  (6.10x)  |
+| **48**   | `9.43 ms` (6.20x)          | `9.53 ms`  (6.13x)    | `9.47 ms`  (6.18x)       | `8.79 ms`  (6.65x)  |
+
+![4500-thread-speedup-chart](../diagrams/perf_speedup_4500.png)
+
+![4500-thread-latency-chart](../diagrams/perf_latency_4500.png)
+
+Dai grafici emergono tre comportamenti caratteristici legati all'architettura multicore della macchina di test:
+
+1. **Scaling forte fino ai core fisici:** già con 2 thread si ottiene uno speedup di `~2.0x`, con 4 thread si raggiunge la soglia dei 60 FPS (`16.06 ms`, `3.64x` su `ThreadPool selective`), e a 12 thread (esattamente 1 worker per core fisico!) si tocca il primo picco di prestazioni (`9.31 ms`, `6.28x` su `ThreadPool selective`; `9.52 ms`, `6.14x` su `Executor full`).
+Vale la pena notare che lo speedup è dettato dai core più efficienti, poiché i 4 core di performance anche finendo prima si fermerebbero comunque in barriera in attesa dei 8 core di efficienza più lenti.
+2. **Flesso a 16 thread:** in tutte e quattro le serie si osserva un peggioramento netto passando da 12 a 16 thread (`9.31-10.03 ms` -> `10.43-11.16 ms`).
+Con 16 thread su 12 core fisici, 4 core devono eseguire 2 thread in SMT (condividendo unità esecutive e cache) mentre gli altri 8 eseguono un solo thread: lo sbilanciamento introdotto da quei 4 core rallenta l'intera barriera.
+Vale infatti il punto già espresso al punto sopra: il comportamento complessivo dello stage della pipeline è determinato dai core più lenti (in questo caso non per architettura, ma a causa del context switch).
+3. **Recupero con SMT bilanciato e saturazione (23-48 thread):** a 23-24 thread il carico torna distribuito in modo uniforme su tutti i core in SMT (`9.17 ms`, **6.38x** su `ThreadPool selective` a 23 thread),
+e spingendosi fino a 48 thread (oversubscription 2x) si ottiene al più un lieve beneficio di bilanciamento dinamico dei sotto-task sui core eterogenei (`8.79 ms`, **6.65x** su `Executor full`),
+ma senza alcun incremento reale della capacità di calcolo hardware.
+
+## Granularità dei task: `selective` vs `full`
+
+Il confronto tra la pipeline `selective` (1 barriera di sincronizzazione per tick, solo su rilevamento di collisioni)
+e la pipeline `full` (4 barriere per tick, parallelizzando anche i sistemi di movimento, regole e bordi) evidenzia l'importanza della granularità dei task.
+
+| Thread  | 500 `TP sel` | 500 `TP full` | 500 `Exec sel` | 500 `Exec full` | 2000 `TP sel` | 2000 `TP full` |
+| :-----: | :----------: | :-----------: | :------------: | :-------------: | :-----------: | :------------: |
+| **Seq** | `0.855 ms`   | —             | —              | —               | `11.312 ms`   | —              |
+| **4**   | `0.343 ms`   | `0.481 ms`    | `0.401 ms`     | `0.391 ms`      | `3.513 ms`    | `4.096 ms`     |
+| **12**  | `0.286 ms`   | `0.408 ms`    | `0.281 ms`     | `0.319 ms`      | `2.351 ms`    | `2.216 ms`     |
+| **23**  | `0.255 ms`   | `0.617 ms`    | `0.229 ms`     | `0.315 ms`      | `1.822 ms`    | `2.050 ms`     |
+| **24**  | `0.230 ms`   | `0.624 ms`    | `0.252 ms`     | `0.331 ms`      | `2.050 ms`    | `2.260 ms`     |
+| **48**  | `0.353 ms`   | `1.144 ms`    | `0.240 ms`     | `0.421 ms`      | `2.102 ms`    | `2.691 ms`     |
+
+![500-threads-execution-times](../diagrams/perf_granularity_500.png)
+
+L'analisi evidenzia due regimi distinti:
+
+- **Carichi medio-piccoli (500 e 2000 biglie):** i sistemi lineari .math content:{O(N)} richiedono sequenzialmente meno di `0.1 ms` per tick.
+Introdurre tre barriere aggiuntive per tick e la fase di copia/fusione delle liste genera un overhead superiore al lavoro risparmiato:
+su 500 biglie a 24 thread, `ThreadPool full` (`0.624 ms`) è `2.7x` più lento di `ThreadPool selective` (`0.230 ms`), e a 48 thread arriva ad uno speedup di `0.75x` (`1.144 ms`) cioè anche più lento dell'esecuzione sequenziale!.
+- **Carichi massivi (4500 biglie):** quando il numero di biglie in movimento sale a 4500 e la CPU opera ad alto carico, il costo di sincronizzazione incide solo marginalmente rispetto al lavoro complessivo, permettendo alla modalità `full` di pareggiare o superare leggermente `selective` (`9.53 ms` vs `10.46 ms` a 24t su `ThreadPool`; `8.79 ms` vs `9.47 ms` a 48t su `Executor`).
+Vale la pena notare, in ogni caso, che non vi è alcun guadagno significativo nella parallelizzazione dei sistemi lineari anche dove la pipeline `full` raggiunge prestazioni migliori.
