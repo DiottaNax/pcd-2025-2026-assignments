@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="626" viewBox="0 0 940 626"
+  style="max-width: 100%; height: auto; background-color: #ffffff; font-family: 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7"
+      orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#1e293b" />
+    </marker>
+    <marker id="arrow-weighted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7"
+      markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#b45309" />
+    </marker>
+  </defs>
+
+  <!-- ==================== 3 HORIZONTAL LAYERS ==================== -->
+  <!-- Layer 1: Game Loop -->
+  <rect x="20" y="14" width="900" height="108" rx="10" fill="#f8fafc" stroke="#cbd5e1"
+    stroke-width="1.2" stroke-dasharray="6,4" />
+  <text x="34" y="33" font-size="11" font-weight="700" fill="#2563eb" letter-spacing="0.5">1. GAME LOOP</text>
+
+  <!-- Layer 2: Pipeline & Delegator -->
+  <rect x="20" y="134" width="900" height="226" rx="10" fill="#fffbeb" stroke="#fcd34d"
+    stroke-width="1.2" stroke-dasharray="6,4" />
+  <text x="34" y="153" font-size="11" font-weight="700" fill="#b45309" letter-spacing="0.5">2. PIPELINE &amp; DELEGATOR</text>
+
+  <!-- Layer 3: ThreadPool & Workers -->
+  <rect x="20" y="372" width="900" height="238" rx="10" fill="#f0fdf4" stroke="#86efac"
+    stroke-width="1.2" stroke-dasharray="6,4" />
+  <text x="34" y="391" font-size="11" font-weight="700" fill="#15803d" letter-spacing="0.5">3. THREAD POOL &amp; WORKER POOL</text>
+
+  <!-- ==================== ARCS ==================== -->
+  <!-- 1. GameLoop -> pipeline.update() -->
+  <line x1="366" y1="74" x2="170" y2="74" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 2. pipeline.update() -[N_STAGES]-> Pipeline -->
+  <line x1="160" y1="98" x2="160" y2="181" stroke="#b45309" stroke-width="2.2"
+    marker-end="url(#arrow-weighted)" />
+  <rect x="147" y="118" width="66" height="18" rx="4" fill="#fef3c7" stroke="#d97706"
+    stroke-width="1" />
+  <text x="180" y="131" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">N_STAGES</text>
+
+  <!-- 3. Pipeline -> system.update() -->
+  <line x1="175" y1="227" x2="228" y2="305" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 4. Delegator -> system.update() -->
+  <line x1="315" y1="227" x2="258" y2="305" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 5. system.update() -> Stage -->
+  <line x1="273" y1="314" x2="353" y2="314" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 6. Stage -> delegator.delegate() -->
+  <line x1="404" y1="314" x2="487" y2="314" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 7. delegator.delegate() -> Delegator(Blocked) -->
+  <line x1="520" y1="308" x2="520" y2="235" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 8. Delegator(Blocked) -> stageCompleted() -->
+  <line x1="544" y1="208" x2="751" y2="208" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 9. stageCompleted() -> Delegator (return arc over Delegator(Blocked)) -->
+  <path d="M 754,193 Q 545,134 353,195" fill="none" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 10. stageCompleted() -> Pipeline(Completed) -->
+  <line x1="760" y1="184" x2="760" y2="101" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 11. Pipeline(Completed) -[N_STAGES]-> pipelineCompleted() -->
+  <line x1="736" y1="74" x2="584" y2="74" stroke="#b45309" stroke-width="2.2"
+    marker-end="url(#arrow-weighted)" />
+  <rect x="627" y="48" width="66" height="18" rx="4" fill="#fef3c7" stroke="#d97706"
+    stroke-width="1" />
+  <text x="660" y="61" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">N_STAGES</text>
+
+  <!-- 12. pipelineCompleted() -> GameLoop -->
+  <line x1="569" y1="74" x2="417" y2="74" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 13. delegator.delegate() -[N_JOBS]-> ThreadPool -->
+  <path d="M 520,320 Q 520,372 269,437" fill="none" stroke="#b45309" stroke-width="2.2"
+    marker-end="url(#arrow-weighted)" />
+  <rect x="430" y="366" width="53" height="18" rx="4" fill="#fef3c7" stroke="#d97706"
+    stroke-width="1" />
+  <text x="457" y="379" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">N_JOBS</text>
+
+  <!-- 14. ThreadPool -> takeJob() -->
+  <line x1="243" y1="468" x2="243" y2="546" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 15. Workers -> takeJob() -->
+  <line x1="477" y1="467" x2="273" y2="550" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 16. takeJob() -> Workers(Running) -->
+  <line x1="273" y1="556" x2="473" y2="556" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 17. Workers(Running) -> completeJob() -->
+  <line x1="524" y1="556" x2="727" y2="556" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 18. completeJob() -> Workers -->
+  <line x1="730" y1="550" x2="525" y2="467" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 19. completeJob() -> Jobs(Completed) -->
+  <line x1="760" y1="550" x2="760" y2="471" stroke="#1e293b" stroke-width="1.8"
+    marker-end="url(#arrow)" />
+
+  <!-- 20. Jobs(Completed) -[N_JOBS]-> stageCompleted() -->
+  <line x1="760" y1="420" x2="760" y2="235" stroke="#b45309" stroke-width="2.2"
+    marker-end="url(#arrow-weighted)" />
+  <rect x="753" y="325" width="53" height="18" rx="4" fill="#fef3c7" stroke="#d97706"
+    stroke-width="1" />
+  <text x="780" y="338" font-size="11.5" font-weight="700" fill="#92400e" text-anchor="middle">N_JOBS</text>
+
+  <!-- ==================== PLACES (10 CIRCLES) ==================== -->
+  <!-- GameLoop (M0 = 1) -->
+  <circle cx="390" cy="74" r="24" fill="#ffffff" stroke="#2563eb" stroke-width="2.4" />
+  <circle cx="390" cy="74" r="5.5" fill="#0f172a" />
+  <text x="390" y="42" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">GameLoop</text>
+
+  <!-- Stages(Completed) -->
+  <circle cx="760" cy="74" r="24" fill="#ffffff" stroke="#2563eb" stroke-width="2.2" />
+  <text x="760" y="42" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Stages(Completed)</text>
+
+  <!-- Stages(Pending) -->
+  <circle cx="160" cy="208" r="24" fill="#ffffff" stroke="#b45309" stroke-width="2.2" />
+  <text x="128" y="212" font-size="13" font-weight="700" fill="#0f172a" text-anchor="end">Stages(Pending)</text>
+
+  <!-- Delegator(Idle) (M0 = 1) -->
+  <circle cx="330" cy="208" r="24" fill="#ffffff" stroke="#b45309" stroke-width="2.4" />
+  <circle cx="330" cy="208" r="5.5" fill="#0f172a" />
+  <text x="330" y="176" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Delegator(Idle)</text>
+
+  <!-- Delegator(Blocked) -->
+  <circle cx="520" cy="208" r="24" fill="#ffffff" stroke="#b45309" stroke-width="2.2" />
+  <text x="550" y="229" font-size="12.5" font-weight="700" fill="#0f172a" text-anchor="start">Delegator(Blocked)</text>
+
+  <!-- Stage(Active) -->
+  <circle cx="380" cy="314" r="24" fill="#ffffff" stroke="#b45309" stroke-width="2.2" />
+  <text x="380" y="282" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Stage(Active)</text>
+
+  <!-- Jobs(Queued) -->
+  <circle cx="243" cy="444" r="24" fill="#ffffff" stroke="#15803d" stroke-width="2.2" />
+  <text x="209" y="448" font-size="13" font-weight="700" fill="#0f172a" text-anchor="end">Jobs(Queued)</text>
+
+  <!-- Workers(Idle) (M0 = 5, dice-5 layout) -->
+  <circle cx="500" cy="458" r="24" fill="#ffffff" stroke="#15803d" stroke-width="2.4" />
+  <circle cx="491" cy="449" r="3.6" fill="#0f172a" />
+  <circle cx="509" cy="449" r="3.6" fill="#0f172a" />
+  <circle cx="500" cy="458" r="3.6" fill="#0f172a" />
+  <circle cx="491" cy="467" r="3.6" fill="#0f172a" />
+  <circle cx="509" cy="467" r="3.6" fill="#0f172a" />
+  <text x="500" y="426" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Workers(Idle)</text>
+
+  <!-- Workers(Running) -->
+  <circle cx="500" cy="556" r="24" fill="#ffffff" stroke="#15803d" stroke-width="2.2" />
+  <text x="500" y="596" font-size="13" font-weight="700" fill="#0f172a" text-anchor="middle">Workers(Running)</text>
+
+  <!-- Jobs(Completed) -->
+  <circle cx="760" cy="444" r="24" fill="#ffffff" stroke="#15803d" stroke-width="2.2" />
+  <text x="794" y="448" font-size="13" font-weight="700" fill="#0f172a" text-anchor="start">Jobs(Completed)</text>
+
+  <!-- ==================== TRANSITIONS (7 BARS) ==================== -->
+  <!-- pipeline.update() -->
+  <rect x="154" y="50" width="12" height="48" rx="2" fill="#0f172a" />
+  <text x="145" y="78" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">pipeline.update()</text>
+
+  <!-- pipelineCompleted() -->
+  <rect x="569" y="50" width="12" height="48" rx="2" fill="#0f172a" />
+  <text x="575" y="42" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">pipelineCompleted()</text>
+
+  <!-- system.update() -->
+  <rect x="213" y="308" width="60" height="12" rx="2" fill="#0f172a" />
+  <text x="243" y="338" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">system.update()</text>
+
+  <!-- delegator.execute() -->
+  <rect x="490" y="308" width="60" height="12" rx="2" fill="#0f172a" />
+  <text x="560" y="318" font-size="12" font-weight="700" fill="#0f172a" text-anchor="start">delegator.execute()</text>
+
+  <!-- stageCompleted() -->
+  <rect x="754" y="184" width="12" height="48" rx="2" fill="#0f172a" />
+  <text x="776" y="212" font-size="12" font-weight="700" fill="#0f172a" text-anchor="start">stageCompleted()</text>
+
+  <!-- takeNextJob() -->
+  <rect x="213" y="550" width="60" height="12" rx="2" fill="#0f172a" />
+  <text x="203" y="560" font-size="12" font-weight="700" fill="#0f172a" text-anchor="end">takeNextJob()</text>
+
+  <!-- completeJob() -->
+  <rect x="730" y="550" width="60" height="12" rx="2" fill="#0f172a" />
+  <text x="760" y="582" font-size="12" font-weight="700" fill="#0f172a" text-anchor="middle">completeJob()</text>
+</svg>
