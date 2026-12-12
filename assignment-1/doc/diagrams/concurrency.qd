@@ -31,7 +31,7 @@
             +run() void
         }
 
-        class BatchDispatcherMonitor {
+        class WorkerCoordinator {
             <<monitor>>
             -long generation
             -int remaining
@@ -64,9 +64,9 @@
         SplittableTask~R~ ..> SubTask~R~ : creates
 
         ThreadPoolDelegator *-- WorkerThread : owns pool
-        ThreadPoolDelegator o--> BatchDispatcherMonitor : dispatch and await
+        ThreadPoolDelegator o--> WorkerCoordinator : dispatch and await
         ThreadPoolDelegator ..> SubTask~R~ 
-        WorkerThread o--> BatchDispatcherMonitor : awaits new job / completes job
+        WorkerThread o--> WorkerCoordinator : awaits new job / completes job
         CollisionDetectionSystem <|-- ConcurrentCollisionDetectionSystem
         ConcurrentCollisionDetectionSystem o--> Delegator : delegates work
         ConcurrentCollisionDetectionSystem ..> SplittableTask~R~ : creates

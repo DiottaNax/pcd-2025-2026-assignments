@@ -11,7 +11,7 @@ import java.util.concurrent.locks.ReentrantLock;
  * It acts as a `barrier` for the master thread, which is blocked until all jobs in the batch complete or the monitor is
  * stopped.
  */
-public final class BatchDispatcherMonitor {
+public final class WorkerCoordinator {
     private final Lock lock;
     private final Condition jobsAvailable;
     private final Condition batchCompleted;
@@ -21,7 +21,7 @@ public final class BatchDispatcherMonitor {
     private int remaining;
     private boolean stopped;
 
-    public BatchDispatcherMonitor() {
+    public WorkerCoordinator() {
         this.lock = new ReentrantLock();
         this.jobsAvailable = lock.newCondition();
         this.batchCompleted = lock.newCondition();

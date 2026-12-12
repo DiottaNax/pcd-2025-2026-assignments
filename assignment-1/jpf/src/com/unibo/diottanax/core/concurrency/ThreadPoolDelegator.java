@@ -7,22 +7,25 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * {@link Delegator} implementation backed by a fixed pool of persistent platform threads.
+ * {@link Delegator} implementation backed by a fixed pool of persistent
+ * platform threads.
  */
 public final class ThreadPoolDelegator implements Delegator {
     private final int numWorkers;
-    private final BatchDispatcherMonitor monitor;
+    private final WorkerCoordinator monitor;
     private final List<PersistentWorker> workers;
 
     /**
-     * Creates a delegator with a number of persistent platform threads equal to available CPU cores.
+     * Creates a delegator with a number of persistent platform threads equal to
+     * available CPU cores.
      */
     public ThreadPoolDelegator() {
         this(Runtime.getRuntime().availableProcessors());
     }
 
     /**
-     * Creates and starts a fixed pool of {@code numWorkers} persistent platform threads.
+     * Creates and starts a fixed pool of {@code numWorkers} persistent platform
+     * threads.
      *
      * @param numWorkers number of worker threads (must be strictly positive)
      */
@@ -31,7 +34,7 @@ public final class ThreadPoolDelegator implements Delegator {
             throw new IllegalArgumentException("numWorkers must be strictly positive");
         }
         this.numWorkers = numWorkers;
-        this.monitor = new BatchDispatcherMonitor();
+        this.monitor = new WorkerCoordinator();
         this.workers = IntStream.range(0, numWorkers)
                 .mapToObj(i -> "pool-worker-" + i)
                 .map(name -> new PersistentWorker(name, this.monitor))
@@ -50,18 +53,18 @@ public final class ThreadPoolDelegator implements Delegator {
         }
         final List<R> results = new ArrayList<>(Collections.nCopies(subTasks.size(), null));
         final List<Runnable> jobs = IntStream.range(0, subTasks.size())
-                .<Runnable>mapToObj(i ->
-                        () -> results.set(i, subTasks.get(i).compute())
-                )
+                .<Runnable>mapToObj(i -> () -> results.set(i, subTasks.get(i).compute()))
                 .collect(Collectors.toList());
         return this.delegateJobs(jobs) ? task.combine(results) : task.combine(List.of());
     }
 
     /**
-     * Delegates the given jobs to the worker threads and blocks until all of them complete or the delegator is stopped.
+     * Delegates the given jobs to the worker threads and blocks until all of them
+     * complete or the delegator is stopped.
      *
      * @param jobs the list of jobs to execute
-     * @return {@code true} if all jobs completed successfully, {@code false} if the delegator was stopped
+     * @return {@code true} if all jobs completed successfully, {@code false} if the
+     *         delegator was stopped
      */
     private boolean delegateJobs(final List<Runnable> jobs) {
         try {

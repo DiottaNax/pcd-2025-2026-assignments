@@ -12,7 +12,7 @@ import java.util.stream.IntStream;
  */
 public final class ThreadPoolDelegator implements Delegator {
     private final int numWorkers;
-    private final BatchDispatcherMonitor monitor;
+    private final WorkerCoordinator monitor;
     private final List<PersistentWorker> workers;
 
     /**
@@ -32,7 +32,7 @@ public final class ThreadPoolDelegator implements Delegator {
             throw new IllegalArgumentException("numWorkers must be strictly positive");
         }
         this.numWorkers = numWorkers;
-        this.monitor = new BatchDispatcherMonitor();
+        this.monitor = new WorkerCoordinator();
         this.workers = IntStream.range(0, numWorkers)
                 .mapToObj(i -> "pool-worker-" + i)
                 .map(name -> new PersistentWorker(name, this.monitor))
