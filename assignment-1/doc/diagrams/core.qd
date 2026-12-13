@@ -37,10 +37,12 @@
             +GameStatus status
         }
 
+        BoardState *--> BoardConfig : owns
+        
         GameEngine o--> GameLoop : executes
         GameLoop o--> GameSystem : executes pipeline
         GameLoop o--> GameView : rendering
-
+        
         GameSystem -- BoardState : inputs/outputs
         GameSystem <|.. InputSystem
         GameSystem <|.. MovementSystem
@@ -49,6 +51,3 @@
         GameSystem <|.. HoleSystem
         GameSystem <|.. RulesSystem
 
-        MovementSystem o--> BoardConfig : bounds & friction
-        HoleSystem o--> BoardConfig : holes
-        GameView o--> BoardConfig : layout

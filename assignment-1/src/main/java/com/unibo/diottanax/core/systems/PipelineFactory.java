@@ -35,11 +35,11 @@ public interface PipelineFactory {
                 benchmarked,
                 new ClearEventsSystem(),
                 new InputSystem(queue),
-                new MovementSystem(config),
+                new MovementSystem(),
                 new HoleSystem(),
                 new CollisionDetectionSystem(),
                 new CollisionResolutionSystem(),
-                new BoundSystem(config),
+                new BoundSystem(),
                 new RulesSystem()
         );
     }
@@ -68,11 +68,11 @@ public interface PipelineFactory {
                 benchmarked,
                 new ClearEventsSystem(),
                 new InputSystem(queue),
-                new MovementSystem(config),
+                new MovementSystem(),
                 new HoleSystem(),
                 new ConcurrentCollisionDetectionSystem(delegator),
                 new CollisionResolutionSystem(),
-                new BoundSystem(config),
+                new BoundSystem(),
                 new RulesSystem()
         );
     }
@@ -101,11 +101,11 @@ public interface PipelineFactory {
                 benchmarked,
                 new ClearEventsSystem(),
                 new InputSystem(queue),
-                new ConcurrentMovementSystem(config, delegator),
+                new ConcurrentMovementSystem(delegator),
                 new ConcurrentHoleSystem(delegator),
                 new ConcurrentCollisionDetectionSystem(delegator),
                 new CollisionResolutionSystem(),
-                new ConcurrentBoundSystem(config, delegator),
+                new ConcurrentBoundSystem(delegator),
                 new RulesSystem()
         );
     }

@@ -3,24 +3,21 @@ package com.unibo.diottanax.core.systems;
 import com.unibo.diottanax.geometry.Point2D;
 import com.unibo.diottanax.geometry.Rectangle;
 import com.unibo.diottanax.geometry.Vector2D;
-import com.unibo.diottanax.model.BoardConfig;
 import com.unibo.diottanax.model.BoardState;
 import com.unibo.diottanax.model.entities.Ball;
 
 import static java.lang.Math.clamp;
 
 /**
- * A system that keeps balls within the board boundaries and handles elastic bounces against the walls.
+ * A system that keeps balls within the board boundaries and handles elastic
+ * bounces against the walls.
  */
 public class BoundSystem implements GameSystem {
-    private final Rectangle bounds;
-
-    public BoundSystem(final BoardConfig config) {
-        this.bounds = config.boardShape();
-    }
+    private Rectangle bounds;
 
     @Override
     public BoardState update(final BoardState state, final double deltaTime) {
+        this.bounds = state.config().boardShape();
         final var balls = state.balls().stream().map(this::constrainBall).toList();
         return state.withBalls(balls);
     }
