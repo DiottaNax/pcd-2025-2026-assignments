@@ -3,11 +3,9 @@
         direction TB
 
         class KeyboardInput {
-            <<interface>>
         }
 
         class BotAgent {
-            <<interface>>
             +run() void
         }
 
@@ -28,7 +26,6 @@
         }
 
         class KickCommand {
-            <<interface>>
             +BallType target
             -Vector2D impulse
         }

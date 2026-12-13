@@ -21,8 +21,6 @@
 
         class ThreadPoolDelegator {
             -List~WorkerThread~ workers
-            +execute(task: SplittableTask~R~) R
-            +stop() void
         }
 
         class WorkerThread {
@@ -44,8 +42,6 @@
 
         class ExecutorTaskDelegator {
             -ExecutorService executor
-            +execute(task: SplittableTask~R~) R
-            +stop() void
         }
 
         class CollisionDetectionSystem {
@@ -60,12 +56,11 @@
 
         Delegator <|.. ThreadPoolDelegator
         Delegator <|.. ExecutorTaskDelegator
-        Delegator ..> SplittableTask~R~ : splits & combines
+        Delegator ..> SplittableTask~R~ : executes
         SplittableTask~R~ ..> SubTask~R~ : creates
 
         ThreadPoolDelegator *-- WorkerThread : owns pool
         ThreadPoolDelegator o--> WorkerCoordinator : dispatch and await
-        ThreadPoolDelegator ..> SubTask~R~ 
         WorkerThread o--> WorkerCoordinator : awaits new job / completes job
         CollisionDetectionSystem <|-- ConcurrentCollisionDetectionSystem
         ConcurrentCollisionDetectionSystem o--> Delegator : delegates work

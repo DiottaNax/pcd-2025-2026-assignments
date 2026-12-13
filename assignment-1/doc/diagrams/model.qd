@@ -67,8 +67,9 @@
 
         BoardConfig *-- Hole
         BoardState o--> Ball
+        BoardState o--> BoardConfig
         BoardState o--> GameEvent
-        BoardState --> GameStatus
+        BoardState o--> GameStatus
         Ball *--> BallType
         GameEvent <|.. CollisionDetected
         GameEvent <|.. BallPocketed

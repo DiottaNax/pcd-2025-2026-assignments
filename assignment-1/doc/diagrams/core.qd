@@ -41,9 +41,9 @@
         
         GameEngine o--> GameLoop : executes
         GameLoop o--> GameSystem : executes pipeline
-        GameLoop o--> GameView : rendering
+        GameView <--o GameLoop : rendering
         
-        GameSystem -- BoardState : inputs/outputs
+        BoardState -- GameSystem : inputs/outputs
         GameSystem <|.. InputSystem
         GameSystem <|.. MovementSystem
         GameSystem <|.. CollisionDetectionSystem
