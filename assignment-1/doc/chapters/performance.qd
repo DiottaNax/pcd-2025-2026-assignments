@@ -4,17 +4,24 @@ confrontando la versione sequenziale con le due varianti concorrenti richieste a
 ## Esecuzione dei benchmark
 
 Per ottenere dati riproducibili e confrontabili è stata implementata una semplice suite di benchmark utilizzando Antigravity.
-Tutti i test sono stati eseguiti su una macchina con CPU `AMD Ryzen AI 9 HX 370` (12 core fisici / 24 thread logici, architettura ibrida composta da 4 core di performance e 8 core di efficienza), sistema operativo Linux con alimentazione collegata (per ottenere il massimo delle prestazioni), JVM Java 21+.
+Tale suite non è parte dell'assignment: è stata semplicemente revisionata, ma il codice è stato completamente generato (e solo successivamente sono state applicate piccole ed irrilevanti modifiche).
+.br 
+Tutti i test sono stati eseguiti su una macchina con CPU `AMD Ryzen AI 9 HX 370` (12 core fisici / 24 thread logici, architettura ibrida composta da 4 core di performance e 8 core di efficienza), sistema operativo Linux con alimentazione collegata (per ottenere il massimo delle prestazioni), JVM Java 21.
 La suite di test utilizza una combinazione di parametri fissi e variabili per misurare le prestazioni della simulazione in condizioni controllate:
+
 - **Stato iniziale deterministico:** ogni configurazione parte dallo stesso `BoardState` in cui tutte le biglie sono in movimento sin dal primo tick con velocità iniziale predefinita e direzioni generate con seed fisso,
 così da stressare contemporaneamente tutti i sistemi fisici (movimento, rilevamento e risoluzione delle collisioni, rimbalzi sui bordi e controllo delle buche).
-- **Timestep fisso e warmup JIT:** la simulazione avanza con .math content:{\Delta t = 1/60\,\text{s}} fisso.
+
+- **Timestep fisso e warmup JIT:** la simulazione avanza con .math  content:{\Delta t = \frac{1}{60} \text{s}} fisso.
 Prima dell'avvio delle misurazioni viene eseguito un warmup globale della JVM su tutti i percorsi di codice.
 Terminato il warmup, viene ripristinato lo stato iniziale prima dei tick misurati (100 tick per 500 biglie, 80 per 2000, 40 per 4500).
-- **Dimensioni della board e configurazioni testate:** sono stati valutati tre scenari crescenti (**500**, **2000** e **4500** biglie piccole) incrociati con:
+
+- **Dimensioni della board e configurazioni testate:** sono stati valutati tre scenari crescenti (500, 2000 e 4500 biglie piccole) incrociati con:
   - **Strategie di esecuzione:** `Sequential`, `ThreadPoolDelegator` e `ExecutorTaskDelegator`.
-  - **Granularità della pipeline:** modalità **`selective`** (parallelizza esclusivamente il collo di bottiglia .math content:{O(N^2)} della `CollisionDetection`) rispetto alla modalità **`full`** (parallelizza tutti e quattro i sistemi "embarrassingly parallel": `Movement`, `Hole`, `CollisionDetection` e `Bound`).
-  - **Numero di worker thread:** .math content:{T \in \{1, 2, 4, 8, 12, 16, 23, 24, 48\}}, così da coprire il regime sotto-allocato, i core fisici (12), l'SMT parziale (16), il numero di thread logici (24) e l'oversubscription spinta (48).
+
+  - **Granularità della pipeline:** modalità **`selective`** (parallelizza esclusivamente il collo di bottiglia .math  content:{O(N^2)} della `CollisionDetection`) rispetto alla modalità **`full`** (parallelizza tutti e quattro i sistemi "embarrassingly parallel": `Movement`, `Hole`, `CollisionDetection` e `Bound`).
+  
+  - **Numero di worker thread:** .math  content:{T \in \{1, 2, 4, 8, 12, 16, 23, 24, 48\}}, così da coprire il regime sotto-allocato, i core fisici (12), l'SMT parziale (16), il numero di thread logici (24) e l'oversubscription spinta (48).
 
 ## Quadro riassuntivo dei risultati
 
@@ -22,16 +29,13 @@ La tabella seguente sintetizza le prestazioni migliori rilevate per ciascuna dim
 
 | Biglie | Sequenziale (avg) | Miglior `ThreadPool` | Miglior `Executor` | Speedup massimo |
 | :---: | :---: | :---: | :---: | :---: |
-| **500** | `0.8554 ms` (1169.1 FPS) | `0.230 ms` (24t, `selective`, **4357.8 FPS**) | `0.229 ms` (23t, `selective`, **4369.9 FPS**) | **3.74x** |
-| **2000** | `11.312 ms` (88.40 FPS) | `1.822 ms` (23t, `selective`, **548.8 FPS**) | `1.878 ms` (23t, `full`, **532.4 FPS**) | **6.21x** |
-| **4500** | `58.465 ms` (17.1 FPS) | `9.168 ms` (23t, `selective`, **109.1 FPS**) | `8.793 ms` (48t, `full`, **113.7 FPS**) | **6.65x** |
+| **500** | `0.8554 ms` .br (1169.1 FPS) | `0.230 ms` .br (24t, `selective`, 4357.8 FPS) | `0.229 ms` .br (23t, `selective`, 4369.9 FPS) | 3.74x |
+| **2000** | `11.312 ms` .br (88.40 FPS) | `1.822 ms` .br (23t, `selective`, 548.8 FPS) | `1.878 ms` .br (23t, `full`, 532.4 FPS) | 6.21x |
+| **4500** | `58.465 ms` .br (17.1 FPS) | `9.168 ms` .br (23t, `selective`, 109.1 FPS) | `8.793 ms` .br (48t, `full`, 113.7 FPS) | 6.65x |
 
 Come previsto dalla legge di Amdahl/Gustafson,
 lo speedup massimo cresce monotonicamente al crescere del numero di biglie:
-all'aumentare di
-.math content:{N}
-il peso computazionale della fase quadratica
-.math content:{O(N^2)}
+all'aumentare di .math content:{N} il peso computazionale della fase quadratica .math content:{O(N^2)}
 sovrasta sempre più la frazione sequenziale della pipeline (in particolare la rilevazione delle collisioni) e il costo fisso dell'overhead di sincronizzazione tra i thread.
 Nello scenario da 4500 biglie è nettamente chiaro che la parallelizzazione trasforma una simulazione sequenziale non fluida (**17.1 FPS**, `58.47 ms`/tick) in una simulazione quasi 7 volte più veloce (**>113 FPS**, `8.79 ms`/tick) e di conseguenza molto più fluida.
 
