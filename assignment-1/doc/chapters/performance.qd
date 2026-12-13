@@ -1,7 +1,7 @@
 In questa sezione viene presentata la valutazione sperimentale delle prestazioni delle diverse implementazioni della pipeline di simulazione,
 confrontando la versione sequenziale con le due varianti concorrenti richieste al variare sia del numero di biglie sia del grado di parallelismo.
 
-## Metodologia sperimentale
+## Esecuzione dei benchmark
 
 Per ottenere dati riproducibili e confrontabili è stata implementata una semplice suite di benchmark utilizzando Antigravity.
 Tutti i test sono stati eseguiti su una macchina con CPU `AMD Ryzen AI 9 HX 370` (12 core fisici / 24 thread logici, architettura ibrida composta da 4 core di performance e 8 core di efficienza), sistema operativo Linux con alimentazione collegata (per ottenere il massimo delle prestazioni), JVM Java 21+.

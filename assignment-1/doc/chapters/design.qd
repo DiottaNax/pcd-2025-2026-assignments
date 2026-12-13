@@ -83,3 +83,45 @@ I sotto-task prodotti da `split(...)` vengono sottomessi tramite `invokeAll(...)
 A differenza dei sistemi di movimento, controllo dei bordi e delle collisioni, che eseguono processi _embarrassingly parallel_ con scritture disgiunte o sola lettura, la risoluzione delle collisioni presenta possibili dipendenze tra coppie che condividono una stessa biglia.
 Per questo motivo viene mantenuta separata, evitando data race sul medesimo stato; inoltre, da una prima analisi la risoluzione delle collisioni in parallelo, per quanto abbia soluzioni possibili (sebbene particolarmente complesse), non sembrerebbe portare vantaggi significativi in termini di prestazioni.
 La risoluzione infatti richiede semplicemente di scorrere una lista di collisioni e risolverle una alla volta sequenzialmente.
+
+## Modellazione comportamentale
+
+Per formalizzare la sincronizzazione tra il ciclo di simulazione, gli stage sequenziali della pipeline e l'esecuzione parallela dei sotto-task nel pool di worker,
+il comportamento concorrente del sistema è stato modellato tramite una _Rete di Petri_.
+
+![petri-net](../diagrams/petri_pipeline.svg "Rete di Petri che modella l'intera pipeline di simulazione")
+
+La rete è organizzata in tre livelli gerarchici che riflettono l'architettura del sistema:
+
+1. **Game Loop:** all'inizio di ciascun tick il token presente in `GameLoop` attiva `pipeline.update()`, generando .math content:{N_{\text{STAGES}}} token in `Stages(Pending)` (uno per ogni sistema della pipeline).
+Il loop rimane bloccato finché tutti gli stage non confluiscono in `Stages(Completed)`, abilitando `pipelineCompleted()` che ripristina il token in `GameLoop` per il frame successivo.
+2. **Pipeline & Delegator:** il posto `Delegator(Idle)` (marcato inizialmente con un singolo token) garantisce che venga eseguito un solo stage alla volta in ordine sequenziale.
+La transizione `system.update()` preleva uno stage pendente e il delegator libero producendo `Stage(Active)`.
+La transizione `delegator.execute()` sposta il delegator in `Delegator(Blocked)` (barriera) ed emette .math content:{N_{\text{JOBS}}} token in `Jobs(Queued)`.
+Solo quando tutti gli .math content:{N_{\text{JOBS}}} job risultano completati in `Jobs(Completed)`, `stageCompleted()` viene abilitata e può sbloccare `Delegator(Idle)`, incrementando i token su `Stages(Completed)`.
+3. **Thread Pool & Worker Pool:** i token presenti in `Jobs(Queued)` rappresentano i sotto-task da eseguire in parallelo, mentre i token in `Workers(Idle)` rappresentano i worker disponibili (nell'esempio 5, ma corrispondono al numero di thread nel pool).
+Per attivare la transizione `worker.execute()` sono necessari sia un job in coda sia un worker libero, che vengono consumati per produrre un token in `Workers(Running)`.
+Attivando `completeJob()` i token (che rappresentano i job in esecuzione da un thread) vengono rilasciati di nuovo in `Workers(Idle)` e viene depositato un token in `Jobs(Completed)`.
+
+Proprietà comportamentali garantite dalla rete di Petri:
+
+- **Mutua esclusione degli stage sul delegator:** 
+    .math fontsize:{small} block:{true}
+        M(\text{Delegator(Idle)}) + M(\text{Stage(Active)}) + M(\text{Delegator(Blocked)}) = 1
+- **Conservazione degli stage nel tick:**
+  .multiMath fontsize:{small}
+      N_{\text{STAGES}} &\cdot M(\text{GameLoop}) + M(\text{Stages(Pending)}) + M(\text{Stage(Active)}) \\
+      & + M(\text{Delegator(Blocked)}) + M(\text{Stages(Completed)}) \\
+      & = N_{\text{STAGES}}
+- **Conservazione dei worker nel pool:**
+    .math fontsize:{small} block:{true}
+        M(\text{Workers(Idle)}) + M(\text{Workers(Running)}) = W
+
+    (costante e pari alla dimensione del pool .math fontsize:{small} content:{W}).
+- **Integrità della barriera sui job:**
+    .multiMath fontsize:{small}
+        M(\text{Jobs(Queued)}) &+ M(\text{Workers(Running)}) + M(\text{Jobs(Completed)}) \\
+                       &= N_{\text{JOBS}} \cdot M(\text{Delegator(Blocked)})
+
+.box type:{note} 
+    Con .math content:{M(p)} si intende il numero di token presenti nel posto .math content:{p} in qualsiasi marcatura possibile.

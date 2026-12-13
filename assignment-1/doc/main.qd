@@ -1,5 +1,5 @@
 .docname {Report assignment 1}
-.docdescription {Semplice report per il corso di PCD a Cesena (UniBo)}
+.docdescription {Programmazione Concorrente e Distribuita </br> Anno accademico 2025-2026}
 .doctype {paged}
 .doclang {Italian}
 .theme {paperwhite} layout:{latex}
@@ -42,20 +42,10 @@
 
 .include {./chapters/design.qd}  
 
+# Verifica formale
+
+.include {./chapters/verifica.qd}
+
 # Valutazione delle prestazioni
 
 .include {./chapters/performance.qd}
-
-# Sviluppo
-
-.codebox
-	.code lang:{java} caption:{Un semplice snippet di codice...}
-		public class Main {
-		    public static void main(String[] args) {
-		        System.out.println("Hello, Concurrent World!");
-		    }
-		}
-
-# Note di sviluppo
-
-.loremipsum

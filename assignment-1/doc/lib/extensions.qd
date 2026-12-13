@@ -3,3 +3,11 @@
 	.align {center}
 		.container background:{#f4f6f8} padding:{12px} radius:{8px}
 			.body
+
+.function {multiMath}
+	fontsize? env? body:
+	.var {environment} {.env::otherwise {aligned}}
+	.math block:{yes} fontsize:{.fontsize::otherwise {normal}}
+		\begin\{.environment\}
+		.body
+		\end\{.environment\}

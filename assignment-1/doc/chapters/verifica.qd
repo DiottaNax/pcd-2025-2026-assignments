@@ -1,0 +1,30 @@
+.css
+    .quarkdown .jpf-output {
+        font-size: 10.4px;
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+Per verificare formalmente la correttezza della componente concorrente riguardante la parte 1 dell'assignment è stato utilizzato Java PathFinder (JPF).
+In entrambi gli scenari di verifica è stato utilizzato il listener `PreciseRaceDetector`, così da controllare su tutti i possibili interleaving l'assenza di deadlock e corse critiche.
+
+## Riutilizzo della barriera su più tick
+
+Il test `VerifyThreadPoolMultiTick` istanzia un `ThreadPoolDelegator` con 2 worker ed esegue 2 tick consecutivi composti ciascuno da 3 sotto-task.
+Le asserzioni verificano che in ogni tick ciascun sotto-task venga eseguito esattamente una volta e che il risultato aggregato dal master sia coerente con i valori corretti per il tick eseguito.
+
+.container classname:{jpf-output} fullwidth:{yes}
+    .codebox
+        .code lang:{text} linenumbers:{no} caption:{Output di JPF per VerifyThreadPoolMultiTick}
+            .read {../data/multi-tick.log} lines:{10..23}
+
+## Terminazione concorrente durante l'esecuzione
+
+Il test `VerifyThreadPoolConcurrentStop` avvia un `ThreadPoolDelegator` con 2 worker e invoca `stop()` da un thread separato in parallelo al thread master.
+La verifica controlla che in qualsiasi punto avvenga la richiesta di arresto non si verifichino deadlock né corse critiche e tutti i thread terminino correttamente.
+Il risultato restituito deve inooltre corrispondere al valore atteso oppure al valore di fallback se l'esecuzione viene interrotta prima della fine dei sotto-task.
+
+.container classname:{jpf-output} fullwidth:{yes} padding:{12 0}
+    .codebox
+        .code lang:{text} linenumbers:{no} caption:{Output di JPF per VerifyThreadPoolConcurrentStop}
+            .read {../data/concurrent-stop.log} lines:{98..111}
