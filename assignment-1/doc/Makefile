@@ -23,6 +23,12 @@ preview:
 
 watch:
 	quarkdown c $(SRC) $(PDF_FLAGS) -w
+	
+remake:
+	$(MAKE) -s clean
+	$(MAKE) -s all
 
 clean:
 	rm -rf $(OUT_DIR) $(PDF)
+
+	
