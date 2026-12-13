@@ -11,9 +11,9 @@ In entrambi gli scenari di verifica è stato utilizzato il listener `PreciseRace
 ## Riutilizzo della barriera su più tick
 
 Il test `VerifyThreadPoolMultiTick` istanzia un `ThreadPoolDelegator` con 2 worker ed esegue 2 tick consecutivi composti ciascuno da 3 sotto-task.
-Le asserzioni verificano che in ogni tick ciascun sotto-task venga eseguito esattamente una volta e che il risultato aggregato dal master sia coerente con i valori corretti per il tick eseguito.
+Le asserzioni verificano che, in ogni tick, ciascun sotto-task venga eseguito esattamente una volta e che il risultato aggregato dal master sia coerente con i valori corretti per il tick eseguito.
 
-.container classname:{jpf-output} fullwidth:{yes}
+.container classname:{jpf-output} fullwidth:{yes} padding:{12 0}
     .codebox
         .code lang:{text} linenumbers:{no} caption:{Output di JPF per VerifyThreadPoolMultiTick}
             .read {../data/multi-tick.log} lines:{10..23}
