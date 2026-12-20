@@ -13,9 +13,11 @@ dependencies {
     testImplementation(platform("org.junit:junit-bom:6.0.0"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
+    // Source: https://mvnrepository.com/artifact/io.vertx/vertx-dependencies
+    implementation(platform("io.vertx:vertx-dependencies:5.2.5"))
     implementation("io.vertx:vertx-core")
-    implementation("io.vertx:vertx-web")
-    implementation("io.reactivex:rxjava:1.3.8")
+    // Source: https://mvnrepository.com/artifact/io.reactivex.rxjava3/rxjava
+    implementation("io.reactivex.rxjava3:rxjava:3.1.12")
 }
 
 tasks.test {
