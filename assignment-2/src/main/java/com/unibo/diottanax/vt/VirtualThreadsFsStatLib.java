@@ -47,8 +47,7 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
     }
 
     private FsReport visitDirectory(
-            final Path path, final long maxFileSize, final int numBands, final ExecutorService executor)
-            throws InterruptedException {
+            final Path path, final long maxFileSize, final int numBands, final ExecutorService executor) {
         var report = FsReport.empty(maxFileSize, numBands);
         final List<Path> subdirectories = new ArrayList<>();
         try (DirectoryStream<Path> stream = Files.newDirectoryStream(path)) {
