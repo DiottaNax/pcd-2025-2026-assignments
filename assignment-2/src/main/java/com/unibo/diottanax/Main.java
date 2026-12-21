@@ -1,17 +1,22 @@
 package com.unibo.diottanax;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
-public class Main {
-    public static void main(String[] args) {
-        //TIP Press <shortcut actionId="ShowIntentionActions"/> with your caret at the highlighted text
-        // to see how IntelliJ IDEA suggests fixing it.
-        System.out.println("Hello and welcome!");
+import com.unibo.diottanax.domain.FsReport;
+import com.unibo.diottanax.utils.Stopwatch;
+import com.unibo.diottanax.vt.VirtualThreadsFsStatLib;
 
-        for (int i = 1; i <= 5; i++) {
-            //TIP Press <shortcut actionId="Debug"/> to start debugging your code. We have set one <icon src="AllIcons.Debugger.Db_set_breakpoint"/> breakpoint
-            // for you, but you can always add more by pressing <shortcut actionId="ToggleLineBreakpoint"/>.
-            System.out.println("i = " + i);
-        }
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+
+public class Main {
+    public static void main(String[] args) throws ExecutionException, InterruptedException {
+        final String targetDir = args.length > 0 ? args[0] : "/home/diottanax";
+        final FsStatLib<Future<FsReport>> fsStatLib = new VirtualThreadsFsStatLib();
+        final var sw = new Stopwatch();
+        final var futureReport = fsStatLib.getFSReport(targetDir, 100_000_000, 5);
+        final var report = futureReport.get();
+        final var elapsed = sw.elapsedTime(TimeUnit.MILLISECONDS);
+        System.out.println(report.formatted());
+        System.out.println("Elapsed time: " + elapsed + " ms");
     }
 }
