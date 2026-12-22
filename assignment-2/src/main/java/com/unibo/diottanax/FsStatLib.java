@@ -1,9 +1,6 @@
 package com.unibo.diottanax;
 
 import com.unibo.diottanax.domain.FsReport;
-import com.unibo.diottanax.vt.VirtualThreadsFsStatLib;
-
-import java.util.concurrent.Future;
 
 /**
  * Asynchronous library for computing file-size distribution statistics on a directory tree.
@@ -11,10 +8,6 @@ import java.util.concurrent.Future;
  * @param <R> the asynchronous handle representing the {@link FsReport} to be produced
  */
 public interface FsStatLib<R> {
-
-    static FsStatLib<Future<FsReport>> virtualThreads() {
-        return new VirtualThreadsFsStatLib();
-    }
 
     /**
      * Asynchronously inspects {@code directory} (recursively including all subdirectories)
