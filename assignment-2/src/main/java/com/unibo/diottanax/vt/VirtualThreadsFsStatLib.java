@@ -16,10 +16,6 @@ import java.util.concurrent.*;
 
 /**
  * Virtual-threads implementation of {@link FsStatLib}.
- *
- * <p>Each directory exploration runs in direct style on its own Virtual Thread:
- * the directory stream is scanned in a single pass using {@link LinkOption#NOFOLLOW_LINKS}
- * (preventing symlink cycles) and closed before awaiting child Virtual Threads.
  */
 public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
 

@@ -6,6 +6,9 @@ import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
 
+/**
+ * Event-loop implementation of {@link FsStatLib}.
+ */
 public class EventLoopFsStatLib implements FsStatLib<Future<FsReport>> {
     private final Vertx vertx;
 
@@ -23,6 +26,9 @@ public class EventLoopFsStatLib implements FsStatLib<Future<FsReport>> {
         return reportPromise.future();
     }
 
+    /**
+     * Closes the internal Vertx instance
+     */
     public void dispose() {
         vertx.close();
     }
