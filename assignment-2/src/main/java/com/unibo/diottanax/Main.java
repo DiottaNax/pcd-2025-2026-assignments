@@ -21,7 +21,7 @@ public class Main {
                 .map(FsReport::formatted)
                 .map(r -> "Event loop -- " + r)
                 .onSuccess(System.out::println)
-                .onFailure(System.out::println)
+                .onFailure(System.err::println)
                 .andThen(ar -> evFslib.dispose())
                 .toCompletionStage()
                 .toCompletableFuture()

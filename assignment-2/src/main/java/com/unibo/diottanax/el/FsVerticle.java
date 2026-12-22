@@ -6,6 +6,7 @@ import io.vertx.core.Promise;
 import io.vertx.core.VerticleBase;
 import io.vertx.core.file.FileProps;
 
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,8 +42,13 @@ class FsVerticle extends VerticleBase {
     }
 
     private Future<FsReport> visitDirectory(final String dir) {
+        final var canonicalPath = Path.of(dir).toAbsolutePath().normalize();
         return vertx.fileSystem()
                 .readDir(dir)
+                .map(entries -> entries.stream()
+                        .distinct()
+                        .filter(e -> Path.of(e).getParent().normalize().equals(canonicalPath)) // do not follow links!
+                        .toList())
                 .otherwise(List.of())
                 .compose(this::zipWithProps)
                 .compose(this::processEntries);
@@ -51,16 +57,21 @@ class FsVerticle extends VerticleBase {
     private Future<FsReport> processEntries(final List<FilePropsWithName> entries) {
         final FsReport filesReport = computeReportForFiles(
                 collectFiles(entries).stream().map(FilePropsWithName::props).toList());
-
-        final List<Future<FsReport>> subdirFutures = collectDirectories(entries).stream()
+        final var subdirs = collectDirectories(entries);
+        if (subdirs.isEmpty()) {
+            return Future.succeededFuture(filesReport);
+        }
+        final var subdirFutures = subdirs.stream()
                 .map(FilePropsWithName::name)
                 .map(this::visitDirectory)
                 .toList();
-
         return Future.all(subdirFutures).map(cf -> mergeReports(cf.list()).merge(filesReport));
     }
 
     private Future<List<FilePropsWithName>> zipWithProps(final List<String> fileNames) {
+        if (fileNames.isEmpty()) {
+            return Future.succeededFuture(List.of());
+        }
         final var futures = fileNames.stream()
                 .map(name -> vertx.fileSystem()
                         .lprops(name)
@@ -69,7 +80,8 @@ class FsVerticle extends VerticleBase {
                 .toList();
         return Future.all(futures)
                 .map(cf -> cf.<Optional<FilePropsWithName>>list().stream()
-                        .flatMap(Optional::stream)
+                        .filter(Optional::isPresent)
+                        .map(Optional::get)
                         .toList());
     }
 
@@ -81,16 +93,10 @@ class FsVerticle extends VerticleBase {
         return entries.stream().filter(it -> it.props().isRegularFile()).toList();
     }
 
-    private Future<FilePropsWithName> zipWithProps(final String fileName) {
-        return vertx.fileSystem().lprops(fileName).map(props -> new FilePropsWithName(fileName, props));
-    }
-
     private FsReport computeReportForFiles(final List<FileProps> files) {
-        var report = FsReport.empty(maxFileSize, numBands);
-        for (final FileProps file : files) {
-            report = report.withFile(file.size());
-        }
-        return report;
+        return this.mergeReports(files.stream()
+                .map(props -> FsReport.ofFile(maxFileSize, numBands, props.size()))
+                .toList());
     }
 
     private FsReport mergeReports(final List<FsReport> reports) {
