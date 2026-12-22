@@ -13,7 +13,6 @@ public class Main {
         final var nb = 5;
         final var maxFs = 1_000_000L;
         final var sw = new Stopwatch();
-
         final var evFslib = new EventLoopFsStatLib();
         sw.reset();
         final var fsReport = evFslib.getFSReport(dir, maxFs, nb);
@@ -22,7 +21,6 @@ public class Main {
                 .map(r -> "Event loop -- " + r)
                 .onSuccess(System.out::println)
                 .onFailure(System.err::println)
-                .andThen(ar -> evFslib.dispose())
                 .toCompletionStage()
                 .toCompletableFuture()
                 .get();
@@ -31,6 +29,7 @@ public class Main {
         final var fsReport2 = vtFslib.getFSReport(dir, maxFs, nb).get();
         logTime(sw);
         System.out.println("Virtual threads -- " + fsReport2.formatted());
+        evFslib.dispose();
     }
 
     private static void logTime(final Stopwatch sw) {
