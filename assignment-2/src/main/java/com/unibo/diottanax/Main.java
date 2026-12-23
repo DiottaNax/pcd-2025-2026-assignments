@@ -2,6 +2,7 @@ package com.unibo.diottanax;
 
 import com.unibo.diottanax.domain.FsReport;
 import com.unibo.diottanax.el.EventLoopFsStatLib;
+import com.unibo.diottanax.reactive.ReactiveFsStatLib;
 import com.unibo.diottanax.utils.Stopwatch;
 import com.unibo.diottanax.vt.VirtualThreadsFsStatLib;
 
@@ -29,6 +30,12 @@ public class Main {
         final var fsReport2 = vtFslib.getFSReport(dir, maxFs, nb).get();
         logTime(sw);
         System.out.println("Virtual threads -- " + fsReport2.formatted());
+        evFslib.dispose();
+        final var reactiveLib = new ReactiveFsStatLib();
+        sw.reset();
+        final var fsReport3 = reactiveLib.getFSReport(dir, maxFs, nb).toFuture().get();
+        logTime(sw);
+        System.out.println("Reactive -- " + fsReport3.formatted());
         evFslib.dispose();
     }
 
