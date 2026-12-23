@@ -10,6 +10,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.*;
 
 /**
@@ -40,7 +41,10 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
         final var subdirectoryReports = subdirectories.stream()
                 .map(subDir -> executor.submit(() -> visitDirectory(subDir, maxFileSize, numBands, executor)))
                 .toList();
-        return mergeReports(localReport, subdirectoryReports);
+        return subdirectoryReports.stream()
+                .map(this::awaitReport)
+                .flatMap(Optional::stream)
+                .reduce(localReport, FsReport::merge);
     }
 
     private List<Pair<Path, BasicFileAttributes>> readEntries(final Path directory) {
@@ -55,11 +59,10 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
 
     private FsReport computeReport(
             final List<BasicFileAttributes> entries, final long maxFileSize, final int numBands) {
-        final var emptyReport = FsReport.empty(maxFileSize, numBands);
         return entries.stream()
                 .filter(BasicFileAttributes::isRegularFile)
                 .map(BasicFileAttributes::size)
-                .reduce(emptyReport, FsReport::withFile, FsReport::merge);
+                .reduce(FsReport.empty(maxFileSize, numBands), FsReport::withFile, FsReport::merge);
     }
 
     private List<Path> collectSubdirectories(final List<Pair<Path, BasicFileAttributes>> entries) {
@@ -69,16 +72,15 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
                 .toList();
     }
 
-    private FsReport mergeReports(final FsReport baseReport, final List<Future<FsReport>> additionalReports) {
-        FsReport mergedReport = baseReport;
-        for (final Future<FsReport> futureReport : additionalReports) {
-            try {
-                mergedReport = mergedReport.merge(futureReport.get());
-            } catch (final ExecutionException | InterruptedException e) {
-                System.err.println("[WARNING] Error while processing subdirectory: "
-                        + (e.getCause() != null ? e.getCause().getMessage() : e.getMessage()));
-            }
+    private Optional<FsReport> awaitReport(final Future<FsReport> futureReport) {
+        try {
+            return Optional.of(futureReport.get());
+        } catch (final InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return Optional.empty();
+        } catch (final ExecutionException e) {
+            System.err.println("[WARNING] Error while processing subdirectory: " + e);
+            return Optional.empty();
         }
-        return mergedReport;
     }
 }
