@@ -2,16 +2,14 @@ package com.unibo.diottanax.vt;
 
 import com.unibo.diottanax.FsStatLib;
 import com.unibo.diottanax.domain.FsReport;
+import com.unibo.diottanax.utils.Pair;
+import com.unibo.diottanax.utils.PathUtils;
 
 import java.io.IOException;
-import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
-import java.nio.file.LinkOption;
 import java.nio.file.Path;
 import java.nio.file.attribute.BasicFileAttributes;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.concurrent.*;
 
 /**
@@ -21,7 +19,7 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
 
     @Override
     public Future<FsReport> getFSReport(final String directory, final long maxFileSize, final int numBands) {
-        final Path rootPath = resolvePath(directory);
+        final Path rootPath = PathUtils.resolveDirectoryPath(directory);
         final var task = new FutureTask<>(() -> {
             try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
                 return visitDirectory(rootPath, maxFileSize, numBands, executor);
@@ -31,54 +29,44 @@ public class VirtualThreadsFsStatLib implements FsStatLib<Future<FsReport>> {
         return task;
     }
 
-    private Path resolvePath(final String directory) {
-        final Path path = Path.of(directory);
-        if (!Files.exists(path)) {
-            throw new IllegalArgumentException("Directory does not exist: " + directory);
-        }
-        if (!Files.isDirectory(path)) {
-            throw new IllegalArgumentException(directory + " is not a directory");
-        }
-        return path;
-    }
-
     private FsReport visitDirectory(
             final Path path, final long maxFileSize, final int numBands, final ExecutorService executor) {
-        var report = FsReport.empty(maxFileSize, numBands);
-        final List<Path> subdirectories = new ArrayList<>();
-        try (DirectoryStream<Path> stream = Files.newDirectoryStream(path)) {
-            for (final Path entry : stream) {
-                final Optional<BasicFileAttributes> attrs = readAttributes(entry);
-                final boolean isRegularFile =
-                        attrs.map(BasicFileAttributes::isRegularFile).orElse(false);
-                final boolean isDirectory =
-                        attrs.map(BasicFileAttributes::isDirectory).orElse(false);
-                // Ignore strange files such as symlinks
-                if (isRegularFile) {
-                    report = report.withFile(attrs.get().size());
-                } else if (isDirectory) {
-                    subdirectories.add(entry);
-                }
-            }
-        } catch (final IOException ignored) {
-            // Unreadable directory, ignore and return
-            return report;
-        }
+        final var entries = readEntries(path);
+        final var localReport = computeReport(entries.stream().map(Pair::b).toList(), maxFileSize, numBands);
+        final var subdirectories = collectSubdirectories(entries);
         if (subdirectories.isEmpty()) {
-            return report;
+            return localReport;
         }
-        final List<Future<FsReport>> subdirectoryReports = subdirectories.stream()
+        final var subdirectoryReports = subdirectories.stream()
                 .map(subDir -> executor.submit(() -> visitDirectory(subDir, maxFileSize, numBands, executor)))
                 .toList();
-        return mergeReports(report, subdirectoryReports);
+        return mergeReports(localReport, subdirectoryReports);
     }
 
-    private Optional<BasicFileAttributes> readAttributes(final Path entry) {
-        try {
-            return Optional.of(Files.readAttributes(entry, BasicFileAttributes.class, LinkOption.NOFOLLOW_LINKS));
-        } catch (IOException ignored) {
-            return Optional.empty();
+    private List<Pair<Path, BasicFileAttributes>> readEntries(final Path directory) {
+        try (final var fileStream = Files.list(directory)) {
+            return fileStream
+                    .flatMap(entry -> PathUtils.readAttributes(entry).map(attrs -> new Pair<>(entry, attrs)).stream())
+                    .toList();
+        } catch (IOException e) {
+            return List.of();
         }
+    }
+
+    private FsReport computeReport(
+            final List<BasicFileAttributes> entries, final long maxFileSize, final int numBands) {
+        final var emptyReport = FsReport.empty(maxFileSize, numBands);
+        return entries.stream()
+                .filter(BasicFileAttributes::isRegularFile)
+                .map(BasicFileAttributes::size)
+                .reduce(emptyReport, FsReport::withFile, FsReport::merge);
+    }
+
+    private List<Path> collectSubdirectories(final List<Pair<Path, BasicFileAttributes>> entries) {
+        return entries.stream()
+                .filter(pair -> pair.b().isDirectory())
+                .map(Pair::a)
+                .toList();
     }
 
     private FsReport mergeReports(final FsReport baseReport, final List<Future<FsReport>> additionalReports) {
